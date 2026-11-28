@@ -10,3 +10,12 @@ cat("m =", m, "\n")
 cat("c =", c, "\n")
 cat("N =", N, "\n")
 cat("p_alerta =", p_alerta, "\n")
+
+lambda <- N * p_alerta
+k <- 0:6
+pmf_binom <- dbinom(k, size = N, prob = p_alerta)
+pmf_pois <- dpois(k, lambda = lambda)
+
+cat("lambda =", lambda, "\n\n")
+print(data.frame(k = k, Binomial = pmf_binom, Poisson = pmf_pois, dif = abs(pmf_binom - pmf_pois)), digits = 6, row.names = FALSE)
+cat("\nDiferenca maxima:", max(abs(pmf_binom - pmf_pois)), "\n")
