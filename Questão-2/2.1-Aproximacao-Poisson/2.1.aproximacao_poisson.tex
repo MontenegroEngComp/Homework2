@@ -1,0 +1,75 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[margin=2.5cm]{geometry}
+
+\begin{document}
+
+\setcounter{section}{2}
+\setcounter{subsection}{0}
+
+\subsection{Cálculo de $N$, $p_{\text{alerta}}$ e Aproximação de Poisson (Item 2.1)}
+
+Nesta etapa, analisa-se o registro diário de alertas críticos gerados pelo serviço web. Partindo dos resultados obtidos na Questão~1 para $X \sim \operatorname{Binomial}(50;\, 0{,}08)$, adotam-se $m = E[X] = 4$ e $c = DP(X) = \sqrt{3{,}68} \approx 1{,}918333$ para determinar o volume diário de requisições $N$ e a probabilidade individual de alerta $p_{\text{alerta}}$, bem como formular e avaliar uma aproximação de Poisson para o número diário de alertas críticos $Y$. A verificação numérica foi conduzida na linguagem R por meio das funções nativas \texttt{dbinom()} e \texttt{dpois()}.
+
+\subsubsection{Cálculo de $N$ e $p_{\text{alerta}}$}
+
+Conforme definido no enunciado, o número diário de requisições recebidas pelo serviço e a probabilidade de cada requisição gerar um alerta crítico de forma independente são dados por:
+\[
+N = \operatorname{round}(m \times 10^6) = \operatorname{round}(4 \times 10^6) = \mathbf{4\,000\,000}\text{ requisições/dia},
+\]
+\[
+p_{\text{alerta}} = \frac{c}{N} = \frac{\sqrt{3{,}68}}{4\,000\,000} \approx \frac{1{,}918333}{4\,000\,000} \approx \mathbf{4{,}795832 \times 10^{-7}}.
+\]
+
+\subsubsection{Aproximação de Poisson e Função Massa de Probabilidade}
+
+Como cada uma das $N = 4\,000\,000$ requisições independentes gera um alerta crítico com probabilidade constante $p_{\text{alerta}}$, a distribuição exata da variável aleatória $Y$ é:
+\[
+Y \sim \operatorname{Binomial}(N = 4\,000\,000;\, p_{\text{alerta}} \approx 4{,}795832 \times 10^{-7}).
+\]
+
+Para valores muito grandes de $N$ e muito pequenos de $p_{\text{alerta}}$, mantendo o produto $\lambda = N \cdot p_{\text{alerta}}$ finito, a distribuição Binomial converge para uma distribuição de Poisson com parâmetro:
+\[
+\lambda = N \cdot p_{\text{alerta}} = N \cdot \frac{c}{N} = c = \sqrt{3{,}68} \approx 1{,}918333.
+\]
+Portanto, tem-se a aproximação $Y \approx \operatorname{Poisson}(\lambda \approx 1{,}918333)$, cuja Função Massa de Probabilidade (PMF) é dada por:
+\[
+P(Y = k) \approx \frac{e^{-\lambda}\lambda^k}{k!} = \frac{e^{-\sqrt{3{,}68}}\left(\sqrt{3{,}68}\right)^k}{k!}, \qquad k \in \{0, 1, 2, \dots\}.
+\]
+
+\subsubsection{Adequação da Aproximação}
+
+A aproximação de Poisson mostra-se altamente adequada para modelar $Y$, pois as condições clássicas de validade são atendidas com ampla folga:
+\begin{itemize}
+    \item o número de ensaios $N = 4\,000\,000$ é extremamente elevado ($N \gg 20$);
+    \item a probabilidade de sucesso individual $p_{\text{alerta}} \approx 4{,}796 \times 10^{-7}$ é extremamente pequena ($p_{\text{alerta}} \ll 0{,}05$);
+    \item o valor esperado $\lambda = N p_{\text{alerta}} \approx 1{,}918333$ é finito e moderado.
+\end{itemize}
+
+Além disso, a razão entre a variância exata da Binomial e a variância da Poisson é $1 - p_{\text{alerta}} \approx 1 - 4{,}8 \times 10^{-7}$, indicando discrepância relativa inferior a uma parte em dois milhões. A Tabela~\ref{tab:binom_vs_pois} confirma essa concordância ao comparar as probabilidades pontuais obtidas em R via \texttt{dbinom()} e \texttt{dpois()} para $k \in \{0, \dots, 6\}$.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre as PMFs exata (Binomial) e aproximada (Poisson) de $Y$ para $k \in \{0, \dots, 6\}$.}
+\label{tab:binom_vs_pois}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{$k$} & \textbf{Binomial (exata)} & \textbf{Poisson (aproximada)} & \textbf{Diferença absoluta} \\ \midrule
+$0$ & $0{,}1468515$ & $0{,}1468516$ & $6{,}76 \times 10^{-8}$ \\
+$1$ & $0{,}2817103$ & $0{,}2817102$ & $5{,}52 \times 10^{-9}$ \\
+$2$ & $0{,}2702070$ & $0{,}2702070$ & $6{,}73 \times 10^{-8}$ \\
+$3$ & $0{,}1727823$ & $0{,}1727823$ & $3{,}95 \times 10^{-8}$ \\
+$4$ & $0{,}0828635$ & $0{,}0828635$ & $3{,}45 \times 10^{-9}$ \\
+$5$ & $0{,}0317919$ & $0{,}0317919$ & $1{,}79 \times 10^{-8}$ \\
+$6$ & $0{,}0101646$ & $0{,}0101646$ & $1{,}35 \times 10^{-8}$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Observa-se concordância até a sexta casa decimal em todos os pontos avaliados, com diferença absoluta máxima de apenas $6{,}755 \times 10^{-8}$ (em $k = 0$), evidenciando que a aproximação de Poisson reproduz com altíssima precisão o modelo Binomial exato.
+
+\end{document}
