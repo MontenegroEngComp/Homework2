@@ -1,0 +1,123 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{icomma}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\section{Distribuição de Probabilidade e Função de Massa de Probabilidade}
+
+Considere a variável aleatória $X$, que representa o número de requisições que exigem processamento adicional em um lote de $n = 50$ requisições independentes recebidas por um serviço web.
+
+O objetivo desta etapa é identificar a distribuição de probabilidade de $X$, justificar a escolha do modelo adotado, especificar seus parâmetros com base na maior matrícula do grupo ($M = 581706$) e escrever a função de massa de probabilidade (PMF) juntamente com seu respectivo suporte.
+
+\subsection{Identificação da Distribuição e Justificativa}
+
+A variável aleatória $X$ segue uma distribuição binomial, denotada por:
+
+\[
+X \sim \text{Binomial}(n;\,p).
+\]
+
+A escolha desse modelo probabilístico justifica-se porque o experimento aleatório satisfaz integralmente as condições de uma sequência finita de ensaios de Bernoulli independentes:
+
+\begin{itemize}
+    \item[-] \textbf{Número fixo de ensaios ($n$):} o lote avaliado possui tamanho fixo e conhecido, composto por $n = 50$ requisições.
+
+    \item[-] \textbf{Dicotomia dos resultados:} cada requisição individual $i \in \{1, 2, \ldots, 50\}$ admite exatamente dois desfechos mutuamente exclusivos: exigir processamento adicional (sucesso) ou não exigir processamento adicional (fracasso).
+
+    \item[-] \textbf{Independência entre os ensaios:} as requisições ocorrem de forma independente entre si, de modo que o resultado de uma requisição não influencia a probabilidade das demais.
+
+    \item[-] \textbf{Probabilidade de sucesso constante ($p$):} a probabilidade $p$ de uma requisição demandar processamento adicional mantém-se constante para todas as 50 requisições do lote.
+\end{itemize}
+
+Como $X$ contabiliza o número total de sucessos em $n$ ensaios de Bernoulli independentes e identicamente distribuídos, conclui-se que $X$ possui distribuição binomial.
+
+\subsection{Especificação dos Parâmetros}
+
+A distribuição binomial é completamente caracterizada por dois parâmetros: o número de ensaios $n$ e a probabilidade de sucesso $p$.
+
+O tamanho do lote é definido diretamente pelo enunciado como $n = 50$. Para determinar a probabilidade $p$, utiliza-se a maior matrícula entre os integrantes da equipe, $M = 581706$.
+
+Calculando o resto da divisão inteira de $M$ por 100:
+
+\[
+M \bmod 100 = 581706 \bmod 100 = 6.
+\]
+
+Substituindo esse resultado na equação de atribuição da probabilidade:
+
+\[
+p = 0,05 + \frac{M \bmod 100}{200}
+= 0,05 + \frac{6}{200}
+= 0,05 + 0,03
+= 0,08.
+\]
+
+Logo, a probabilidade de uma requisição não exigir processamento adicional é $1-p = 0,92$, e a distribuição específica da variável aleatória $X$ é:
+
+\[
+X \sim \text{Binomial}(50;\,0,08).
+\]
+
+\subsection{Função de Massa de Probabilidade (PMF) e Suporte}
+
+Como $X$ representa a contagem de requisições que exigem processamento adicional dentre as 50 requisições observadas, os valores possíveis de $X$ são inteiros entre 0 e 50. Portanto, o suporte de $X$ é:
+
+\[
+S_X = \{0, 1, 2, \ldots, 50\}.
+\]
+
+Para uma variável aleatória $\text{Binomial}(n;\,p)$, a função de massa de probabilidade $p_X(x) = P(X = x)$ é dada por:
+
+\[
+p_X(x) = P(X = x) =
+\begin{cases}
+\displaystyle\binom{n}{x}p^x(1-p)^{n-x},
+& \text{se } x \in \{0, 1, 2, \ldots, n\}, \\[8pt]
+0, & \text{caso contrário}.
+\end{cases}
+\]
+
+Substituindo os parâmetros $n = 50$ e $p = 0,08$, obtém-se a função de massa de probabilidade de $X$:
+
+\[
+p_X(x) = P(X = x) =
+\begin{cases}
+\displaystyle\binom{50}{x}(0,08)^x(0,92)^{50-x},
+& \text{se } x \in \{0, 1, 2, \ldots, 50\}, \\[8pt]
+0, & \text{caso contrário}.
+\end{cases}
+\]
+
+A Tabela~\ref{tab:modelo_probabilistico} sintetiza os elementos que definem o modelo probabilístico obtido para $X$.
+
+\begin{table}[h!]
+\centering
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Elemento} & \textbf{Especificação} \\
+\midrule
+Distribuição & $\text{Binomial}(50;\,0,08)$ \\
+Número de ensaios ($n$) & $50$ \\
+Probabilidade de sucesso ($p$) & $0,08$ \\
+Probabilidade de fracasso ($1-p$) & $0,92$ \\
+Suporte ($S_X$) & $\{0, 1, 2, \ldots, 50\}$ \\
+\bottomrule
+\end{tabular}
+
+\caption{Resumo da distribuição, parâmetros e suporte da variável aleatória $X$.}
+\label{tab:modelo_probabilistico}
+
+\end{table}
+
+Essa formulação permite calcular a probabilidade exata de observar qualquer quantidade $x \in \{0, 1, 2, \ldots, 50\}$ de requisições com processamento adicional no lote analisado, servindo de base para os cálculos de medidas resumo e probabilidades nos itens subsequentes.
+
+\end{document}
