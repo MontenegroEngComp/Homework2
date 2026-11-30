@@ -1,0 +1,333 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\sisetup{output-decimal-marker={,}}
+\setcounter{section}{0}
+\numberwithin{equation}{section}
+\title{Homework 2 --- Questão 1\\[3pt]\large Distribuição Binomial, Probabilidades e Estimação por Máxima Verossimilhança}
+\author{Allan Martins Gadelha\\Clarisse Maria Cabral Montenegro\\Maria Luisa Fernandes de Mendonça\\Sara de Sousa Magalhães}
+\date{TI0111 --- Estatística para Engenheiros}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+\section{Questão 1: modelagem do serviço web}
+\label{sec:q1}
+\subsection{Introdução e definição do problema}
+Considere um serviço web que recebe requisições independentes. Cada requisição pode exigir processamento adicional com probabilidade constante $p$. A variável aleatória $X$ representa o número de requisições que exigem processamento adicional em um lote de $n=50$ requisições. O objetivo é estabelecer o modelo probabilístico, representar suas funções de probabilidade, calcular medidas e eventos de interesse e estudar a estimação de $p$ por máxima verossimilhança.
+
+Os cálculos teóricos são comparados com resultados obtidos mediante funções nativas da linguagem R, incluindo \texttt{dbinom()}, \texttt{pbinom()} e \texttt{rbinom()}. As análises determinísticas não exigem semente aleatória; na simulação de estimação utiliza-se \texttt{set.seed(581706)}.
+
+\subsection{Cálculo da probabilidade específica da equipe}\label{subsec:p}
+O enunciado estabelece
+\begin{equation}
+ p=0{,}05+\frac{M\bmod 100}{200},
+\end{equation}
+em que $M$ é o maior número de matrícula do grupo. A Tabela~\ref{tab:matriculas} reúne os valores utilizados.
+\begin{table}[htbp]\centering
+\caption{Matrículas utilizadas no cálculo da probabilidade da equipe.}\label{tab:matriculas}
+\begin{tabular}{lr}\toprule Integrante&Matrícula\\\midrule
+Allan Martins Gadelha&579087\\
+Clarisse Maria Cabral Montenegro&580585\\
+Maria Luisa Fernandes de Mendonça&581706\\
+Sara de Sousa Magalhães&581189\\\bottomrule
+\end{tabular}\end{table}
+
+Como $M=581706$, obtém-se
+\begin{align}
+M\bmod 100&=6,\\
+p&=0{,}05+\frac{6}{200}=0{,}08,\\
+1-p&=0{,}92.
+\end{align}
+Portanto, uma requisição tem probabilidade de \textbf{8\%} de exigir processamento adicional.
+
+\subsection{Identificação e justificativa da distribuição}\label{subsec:modelo}
+A variável $X$ segue uma distribuição binomial. Essa escolha decorre de quatro propriedades: (i) há um número fixo de $50$ requisições; (ii) cada requisição apresenta dois resultados possíveis, processamento adicional ou não; (iii) os ensaios são independentes; e (iv) a probabilidade de processamento adicional é constante, igual a $0{,}08$. Assim,
+\begin{equation}\boxed{X\sim\operatorname{Binomial}(50,0{,}08).}\end{equation}
+O suporte é $S_X=\{0,1,2,\ldots,50\}$. A função massa de probabilidade (PMF) é
+\begin{equation}\label{eq:pmf}
+P(X=x)=\begin{cases}
+\displaystyle\binom{50}{x}(0{,}08)^x(0{,}92)^{50-x},&x\in\{0,1,\ldots,50\},\\[4pt]
+0,&\text{caso contrário}.
+\end{cases}
+\end{equation}
+
+\subsection{Função massa de probabilidade e distribuição acumulada}\label{subsec:graficos}
+A PMF expressa a probabilidade pontual de cada valor possível de $X$. Já a função de distribuição acumulada (CDF) é
+\begin{equation}
+F_X(x)=P(X\le x)=\sum_{k=0}^{\lfloor x\rfloor}\binom{50}{k}(0{,}08)^k(0{,}92)^{50-k},\quad 0\le x<50,
+\end{equation}
+com $F_X(x)=0$ para $x<0$ e $F_X(x)=1$ para $x\ge50$.
+
+A verificação em R pode ser feita com \texttt{dbinom(0:50,50,0.08)} e \texttt{pbinom(0:50,50,0.08)}. A soma das probabilidades é $1$ (dentro da precisão numérica), e $F_X(50)=1$. As figuras seguintes apresentam os valores teóricos da mesma distribuição, utilizados nos gráficos do grupo.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\textwidth,height=6cm,xlabel={$x$: requisições com processamento adicional},ylabel={$P(X=x)$},xmin=-0.7,xmax=20.5,ymin=0,ymax=0.23,grid=both,major grid style={gray!20},tick label style={font=\small}]
+\addplot+[ycomb,mark=*,mark size=1.3pt,blue,thick] coordinates {(0,0.0154664758318)
+(1,0.067245547095)
+(2,0.143262252507)
+(3,0.199321394792)
+(4,0.203654468592)
+(5,0.162923574873)
+(6,0.106254505352)
+(7,0.0580769967142)
+(8,0.0271446832469)
+(9,0.0110152337813)
+(10,0.00392717030465)
+(11,0.00124179298171)
+(12,0.000350941494831)
+(13,8.92025204252e-05)
+(14,2.04999581101e-05)
+(15,4.27825212733e-06)
+(16,8.13797959003e-07)
+(17,1.41530079827e-07)
+(18,2.25627663492e-08)
+(19,3.30438683375e-09)
+(20,4.45373877592e-10)
+(21,5.5325947527e-11)
+(22,6.34170940032e-12)
+(23,6.71334076405e-13)
+(24,6.56739857352e-14)
+(25,5.93921262301e-15)
+(26,4.96589684198e-16)
+(27,3.83837437062e-17)
+(28,2.74169597901e-18)
+(29,1.80861503863e-19)
+(30,1.10089611047e-20)
+(31,6.1761352621e-22)
+(32,3.18876548858e-23)
+(33,1.51245793925e-24)
+(34,6.57590408369e-26)
+(35,2.61402398358e-27)
+(36,9.47110138978e-29)
+(37,3.11622607419e-30)
+(38,9.27023774932e-32)
+(39,2.48033117039e-33)
+(40,5.93122671179e-35)
+(41,1.25794840123e-36)
+(42,2.3440032321e-38)
+(43,3.79211847459e-40)
+(44,5.24601370002e-42)
+(45,6.08233472466e-44)
+(46,5.74889860554e-46)
+(47,4.2545040559e-48)
+(48,2.31223046516e-50)
+(49,8.20667423306e-53)
+(50,1.42724769271e-55)};
+\end{axis}\end{tikzpicture}
+\caption{PMF da distribuição $\operatorname{Binomial}(50,0{,}08)$; eixo horizontal limitado a $20$ para evidenciar a região com massa relevante.}\label{fig:pmf}
+\end{figure}
+
+A moda é $x=4$, para a qual $P(X=4)\approx0{,}203654$. A distribuição tem assimetria à direita, com a maior parte da massa concentrada próxima de quatro requisições. Por exemplo,
+\begin{equation}P(2\le X\le6)\approx0{,}815416.\end{equation}
+Valores muito acima da média são bastante improváveis, como indica $P(X\ge15)\approx5{,}26\times10^{-6}$.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\textwidth,height=6cm,xlabel={$x$: requisições com processamento adicional},ylabel={$F_X(x)=P(X\le x)$},xmin=0,xmax=20,ymin=0,ymax=1.02,grid=both,major grid style={gray!20},tick label style={font=\small}]
+\addplot+[const plot,blue,very thick,mark=none] coordinates {(0,0.0154664758318)
+(1,0.0827120229268)
+(2,0.225974275433)
+(3,0.425295670225)
+(4,0.628950138817)
+(5,0.79187371369)
+(6,0.898128219043)
+(7,0.956205215757)
+(8,0.983349899004)
+(9,0.994365132785)
+(10,0.99829230309)
+(11,0.999534096072)
+(12,0.999885037566)
+(13,0.999974240087)
+(14,0.999994740045)
+(15,0.999999018297)
+(16,0.999999832095)
+(17,0.999999973625)
+(18,0.999999996188)
+(19,0.999999999492)
+(20,0.999999999938)
+(21,0.999999999993)
+(22,0.999999999999)
+(23,1)
+(24,1)
+(25,1)
+(26,1)
+(27,1)
+(28,1)
+(29,1)
+(30,1)
+(31,1)
+(32,1)
+(33,1)
+(34,1)
+(35,1)
+(36,1)
+(37,1)
+(38,1)
+(39,1)
+(40,1)
+(41,1)
+(42,1)
+(43,1)
+(44,1)
+(45,1)
+(46,1)
+(47,1)
+(48,1)
+(49,1)
+(50,1)};
+\end{axis}\end{tikzpicture}
+\caption{CDF da distribuição binomial, exibida como função em degraus.}\label{fig:cdf}
+\end{figure}
+
+A CDF é uma função em degraus, cujo salto em $x$ tem tamanho $P(X=x)$. Alguns valores ilustrativos são $F_X(2)\approx0{,}225974$, $F_X(6)\approx0{,}898128$ e $F_X(10)\approx0{,}998292$.
+
+\subsection{Valor esperado, variância e desvio padrão}\label{subsec:medidas}
+Para $X\sim\operatorname{Binomial}(n,p)$, as expressões teóricas são $E[X]=np$, $\operatorname{Var}(X)=np(1-p)$ e $DP(X)=\sqrt{np(1-p)}$. Substituindo os parâmetros,
+\begin{align}
+E[X]&=50\cdot0{,}08=\boxed{4},\\
+\operatorname{Var}(X)&=50\cdot0{,}08\cdot0{,}92=\boxed{3{,}68},\\
+DP(X)&=\sqrt{3{,}68}=\boxed{1{,}9183326093\ldots}.
+\end{align}
+Em média, quatro requisições por lote exigem processamento adicional. O desvio padrão de aproximadamente $1{,}92$ requisição descreve a dispersão típica em torno desse valor.
+\begin{table}[htbp]\centering
+\caption{Comparação dos valores teóricos com a avaliação direta das expressões em R.}\label{tab:medidas}
+\begin{tabular}{lcc}\toprule Medida&Teórico&R\\\midrule
+$E[X]$&$4$&$4$\\
+$\operatorname{Var}(X)$&$3{,}68$&$3{,}68$\\
+$DP(X)$&$1{,}91833$&$1{,}91833$\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Probabilidades de eventos específicos}\label{subsec:eventos}
+O enunciado solicita as probabilidades $P(X\ge20)$, $P(30<X<43)$ e $P(X=31)$. Calcula-se também $r=P(X\ge E[X])$, utilizado posteriormente na Questão 3.
+
+\subsubsection{Evento $X\ge20$}
+\begin{equation}
+P(X\ge20)=\sum_{k=20}^{50}\binom{50}{k}(0{,}08)^k(0{,}92)^{50-k}=\boxed{5{,}0778502\times10^{-10}}.
+\end{equation}
+É possível obter o mesmo resultado por $P(X\ge20)=1-F_X(19)$, mas, em R, recomenda-se \texttt{pbinom(19,50,0.08,lower.tail=FALSE)} para evitar perda de precisão na subtração de números muito próximos de 1.
+
+Para conferência manual, os termos consecutivos satisfazem
+\begin{equation}\frac{P(X=k+1)}{P(X=k)}=\frac{50-k}{k+1}\frac{0{,}08}{0{,}92}=\frac{50-k}{k+1}\frac{2}{23}.\end{equation}
+Partindo de $P(X=20)\approx4{,}45374\times10^{-10}$, a recorrência produz uma soma de cauda dominada pelos primeiros termos.
+
+\subsubsection{Evento $30<X<43$}
+Como $X$ é discreta, a condição é equivalente a $31\le X\le42$. Assim,
+\begin{equation}
+P(30<X<43)=\sum_{k=31}^{42}P(X=k)=\boxed{6{,}5108211\times10^{-22}}.
+\end{equation}
+O somatório \texttt{sum(dbinom(31:42,50,0.08))} evita cancelamento numérico na subtração direta $F_X(42)-F_X(30)$, pois ambas as probabilidades acumuladas arredondam para $1$ em precisão de máquina.
+
+\subsubsection{Evento $X=31$}
+\begin{equation}
+P(X=31)=\binom{50}{31}(0{,}08)^{31}(0{,}92)^{19}=\boxed{6{,}1761353\times10^{-22}}.
+\end{equation}
+Trata-se de um evento extraordinariamente raro sob o modelo de probabilidade constante $p=0{,}08$.
+
+\subsubsection{Parâmetro auxiliar $r=P(X\ge E[X])$}
+Como $E[X]=4$,
+\begin{align}
+r&=P(X\ge4)=1-P(X\le3)\\
+&=1-\sum_{k=0}^{3}P(X=k)\\
+&=\boxed{0{,}5747043298\ldots}.
+\end{align}
+Esse valor é utilizado na definição da temperatura crítica da Questão 3; não representa uma nova probabilidade de sucesso por requisição.
+
+\begin{table}[htbp]\centering
+\caption{Probabilidades calculadas para $X\sim\operatorname{Binomial}(50,0{,}08)$.}\label{tab:probabilidades}
+\begin{tabular}{ll}\toprule Evento&Valor teórico/computacional\\\midrule
+$P(X\ge20)$&$5{,}0778502\times10^{-10}$\\
+$P(30<X<43)$&$6{,}5108211\times10^{-22}$\\
+$P(X=31)$&$6{,}1761353\times10^{-22}$\\
+$r=P(X\ge4)$&$0{,}5747043298$\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Estimação por máxima verossimilhança}\label{subsec:mle}
+Nesta etapa, considera-se $p$ desconhecido. Seja $k$ o número de requisições que exigiram processamento adicional em uma amostra independente de tamanho $n=50$.
+
+\subsubsection{Função de verossimilhança}
+Fixada a observação $k$, a verossimilhança é a PMF binomial avaliada como função do parâmetro $p$:
+\begin{equation}\label{eq:likelihood}
+L(p\mid k)=\binom{50}{k}p^k(1-p)^{50-k},\quad 0\le p\le1.
+\end{equation}
+O coeficiente binomial não depende de $p$ e, por isso, não altera a posição do máximo.
+
+\subsubsection{Log-verossimilhança e derivação do estimador}
+Para $0<p<1$, a log-verossimilhança é
+\begin{equation}
+\ell(p\mid k)=\ln\binom{50}{k}+k\ln p+(50-k)\ln(1-p).
+\end{equation}
+Diferenciando em relação a $p$,
+\begin{equation}\frac{\partial\ell}{\partial p}=\frac{k}{p}-\frac{50-k}{1-p}.\end{equation}
+No caso interior $0<k<50$, a condição de primeira ordem fornece
+\begin{align}
+0&=\frac{k}{\widehat p}-\frac{50-k}{1-\widehat p},\\
+k(1-\widehat p)&=(50-k)\widehat p,\\
+k&=50\widehat p,\\
+\widehat p&=\boxed{\frac{k}{50}}.
+\end{align}
+A segunda derivada é
+\begin{equation}
+\frac{\partial^2\ell}{\partial p^2}=-\frac{k}{p^2}-\frac{50-k}{(1-p)^2}<0,\qquad 0<k<50,
+\end{equation}
+logo o ponto crítico é o máximo global único no intervalo interior. Nos casos de fronteira, $k=0$ implica $L(p\mid0)=(1-p)^{50}$, maximizada em $\widehat p=0$; e $k=50$ implica $L(p\mid50)=p^{50}$, maximizada em $\widehat p=1$. Portanto, a expressão $\widehat p=k/50$ vale também nos extremos.
+
+Para uma amostra de variáveis indicadoras $B_1,\dots,B_n$ i.i.d. Bernoulli($p$), tem-se $k=\sum_{i=1}^{n}B_i$ e, de forma geral,
+\begin{equation}\boxed{\widehat p=\frac{1}{n}\sum_{i=1}^{n}B_i=\overline B}.\end{equation}
+
+\subsubsection{Simulação da amostra e comparação com o parâmetro teórico}
+A simulação descrita pelo grupo utiliza $50$ observações geradas em R com \texttt{set.seed(581706)} e \texttt{rbinom(50,size=1,prob=0.08)}. No arquivo do grupo, obteve-se $k=5$, logo
+\begin{equation}\widehat p=\frac{5}{50}=\boxed{0{,}10}.\end{equation}
+O desvio absoluto em relação à probabilidade teórica $p=0{,}08$ é $|\widehat p-p|=0{,}02$; o erro relativo é $0{,}02/0{,}08=25\%$. O valor esperado de sucessos é $np=4$, e a observação de cinco sucessos é compatível com a variabilidade natural de uma amostra finita.
+
+De fato, a variância e o erro padrão teóricos da proporção amostral são
+\begin{align}
+\operatorname{Var}(\widehat p)&=\frac{p(1-p)}{n},\\
+EP(\widehat p)&=\sqrt{\frac{0{,}08\cdot0{,}92}{50}}\approx0{,}03837.
+\end{align}
+Assim, o desvio observado de $0{,}02$ é inferior a um erro padrão teórico. Para $n=50$, os valores possíveis de $\widehat p$ são múltiplos de $1/50=0{,}02$, o que também explica a granularidade das estimativas.
+
+\subsubsection{Efeito do tamanho amostral}
+O grupo comparou estimativas obtidas por simulação para diferentes tamanhos amostrais, mantendo $p=0{,}08$. Os resultados informados no documento de origem estão resumidos na Tabela~\ref{tab:mle}. Como cada tamanho utiliza uma amostra aleatória diferente, os erros não precisam diminuir monotonicamente em todas as realizações; o que diminui sistematicamente é a variância teórica de $\widehat p$, proporcional a $1/n$.
+\begin{table}[htbp]\centering
+\caption{Estimativas simuladas apresentadas pelo grupo para $p=0{,}08$.}\label{tab:mle}
+\begin{tabular}{rrr}\toprule Tamanho da amostra ($n$)&Estimativa ($\widehat p$)&Erro absoluto\\\midrule
+50&0,10000&0,02000\\
+500&0,07200&0,00800\\
+5000&0,07400&0,00600\\
+50000&0,08076&0,00076\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\textwidth,height=6cm,xmode=log,log basis x=10,xlabel={Tamanho da amostra ($n$)},ylabel={Estimativa ($\widehat p$)},ymin=.06,ymax=.11,xtick={50,500,5000,50000},xticklabels={50,500,5000,50000},grid=both,legend pos=north east]
+\addplot+[mark=*,thick,blue] coordinates {(50,.10) (500,.072) (5000,.074) (50000,.08076)};
+\addlegendentry{$\widehat p$ simulado}
+\addplot+[dashed,red,thick,domain=50:50000,samples=2] {.08};
+\addlegendentry{$p=0{,}08$}
+\end{axis}\end{tikzpicture}
+\caption{Estimativas simuladas do parâmetro $p$ em diferentes tamanhos amostrais.}\label{fig:mle}
+\end{figure}
+
+Pela Lei dos Grandes Números, $\widehat p\xrightarrow{P}p$ quando $n\to\infty$, isto é, o estimador é consistente. Os resultados apresentados ilustram esse comportamento, embora a convergência seja uma propriedade probabilística e não exija diminuição estrita do erro a cada tamanho.
+
+\subsection{Síntese dos resultados da Questão 1}
+A modelagem binomial com $n=50$ e $p=0{,}08$ é apropriada dadas as hipóteses do enunciado. O número esperado de requisições com processamento adicional é $4$, com variância $3{,}68$ e desvio padrão aproximado de $1{,}91833$. As probabilidades de observar $20$ ou mais requisições com processamento adicional, ou observar $31$ sucessos, são extremamente baixas. Quando $p$ é tratado como desconhecido, a máxima verossimilhança fornece o estimador da proporção amostral, $\widehat p=k/50$. A simulação do grupo com $k=5$ conduz a $\widehat p=0{,}10$, ilustrando a variação amostral em lotes finitos.
+
+Os cálculos e gráficos apresentados foram organizados a partir dos documentos da Questão 1 e das implementações em R armazenadas no repositório do grupo. A simulação depende da semente e da ordem das chamadas aleatórias; os valores exibidos para o MLE correspondem aos resultados informados pelo grupo e devem ser conferidos na execução do script final antes da submissão.
+
+\end{document}
