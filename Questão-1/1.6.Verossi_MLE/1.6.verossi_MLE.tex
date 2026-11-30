@@ -1,0 +1,122 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{array}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\section{Estimação por Máxima Verossimilhança do Parâmetro $p$}
+
+Considere o cenário em que a probabilidade $p$ de uma requisição exigir processamento adicional no servidor é desconhecida e deseja-se estimá-la a partir de uma amostra de $n=50$ requisições independentes. Denota-se por $X$ a variável aleatória que contabiliza o número de requisições com processamento adicional no lote e por $k\in\{0,1,2,\ldots,50\}$ o valor observado de $X$ na amostra.
+
+Conforme estabelecido no modelo adotado para a Questão 1, $X$ segue uma distribuição binomial de parâmetros $n=50$ e $p\in[0,1]$:
+\[
+X\sim\operatorname{Binomial}(50;p).
+\]
+
+O objetivo desta etapa é construir a função de verossimilhança $L(p\mid k)$, obter a função de log-verossimilhança correspondente e derivar analiticamente o estimador de máxima verossimilhança (MLE) para o parâmetro $p$.
+
+\subsection{Função de Verossimilhança $L(p\mid k)$}
+
+Para o modelo binomial com $n$ requisições independentes e probabilidade constante $p$, a função de massa de probabilidade (PMF) avaliada na observação $X=k$ é dada por:
+\[
+P(X=k\mid p)=\binom{n}{k}p^k(1-p)^{n-k}.
+\]
+
+A função de verossimilhança $L(p\mid k)$ é obtida ao interpretar essa expressão como uma função do parâmetro desconhecido $p$, mantendo fixo o número observado de sucessos $k$. Substituindo $n=50$, tem-se:
+\[
+L(p\mid k)=\binom{50}{k}p^k(1-p)^{50-k},\quad p\in[0,1],\quad k\in\{0,1,2,\ldots,50\}.
+\]
+
+Essa função quantifica a plausibilidade relativa de diferentes valores do parâmetro $p$ diante da observação de exatamente $k$ requisições com processamento adicional em um lote de 50 requisições.
+
+\subsection{Função de Log-Verossimilhança e Derivação do MLE de $p$}
+
+Para facilitar a maximização da função de verossimilhança, aplica-se o logaritmo natural, obtendo-se a função de log-verossimilhança $\ell(p\mid k)=\ln L(p\mid k)$. Como o logaritmo natural é uma função estritamente crescente em seu domínio, os pontos de máximo de $\ell(p\mid k)$ coincidem com os pontos de máximo de $L(p\mid k)$.
+
+Para $p\in(0,1)$, a log-verossimilhança assume a forma:
+\[
+\ell(p\mid k)=\ln\!\left[\binom{50}{k}p^k(1-p)^{50-k}\right].
+\]
+
+Aplicando as propriedades operatórias dos logaritmos:
+\[
+\ell(p\mid k)=\ln\binom{50}{k}+k\ln(p)+(50-k)\ln(1-p).
+\]
+
+\subsubsection*{Caso Interior ($0<k<50$)}
+
+Para encontrar o ponto crítico de $\ell(p\mid k)$ no intervalo aberto $p\in(0,1)$, deriva-se $\ell(p\mid k)$ em relação a $p$. Observa-se que o termo $\ln\binom{50}{k}$ não depende de $p$ e, portanto, possui derivada nula:
+\[
+\frac{d\ell(p\mid k)}{dp}=\frac{k}{p}-\frac{50-k}{1-p}.
+\]
+
+Igualando a primeira derivada a zero para determinar o candidato $\hat p$ ao ponto de máximo:
+\begin{align*}
+\frac{k}{\hat p}-\frac{50-k}{1-\hat p}&=0,\\
+\frac{k}{\hat p}&=\frac{50-k}{1-\hat p},\\
+k(1-\hat p)&=(50-k)\hat p,\\
+k-k\hat p&=50\hat p-k\hat p,\\
+k&=50\hat p.
+\end{align*}
+
+Logo, obtém-se o ponto crítico:
+\[
+\hat p=\frac{k}{50}.
+\]
+
+Para confirmar que o ponto crítico encontrado corresponde de fato a um máximo global, calcula-se a segunda derivada de $\ell(p\mid k)$ em relação a $p$:
+\[
+\frac{d^2\ell(p\mid k)}{dp^2}=-\frac{k}{p^2}-\frac{50-k}{(1-p)^2}.
+\]
+
+Como $0<k<50$ e $p\in(0,1)$, verifica-se que $k>0$, $50-k>0$, $p^2>0$ e $(1-p)^2>0$. Consequentemente:
+\[
+\frac{d^2\ell(p\mid k)}{dp^2}<0\quad\text{para todo }p\in(0,1).
+\]
+
+Em particular, avaliada em $p=\hat p$, a segunda derivada é estritamente negativa, o que demonstra que $\ell(p\mid k)$ é estritamente côncava em $(0,1)$ e garante que $\hat p=k/50$ é o único ponto de máximo global da função de verossimilhança.
+
+\subsubsection*{Casos de Fronteira ($k=0$ e $k=50$)}
+
+Nos extremos do suporte de $X$, analisa-se diretamente a função de verossimilhança $L(p\mid k)$ em $p\in[0,1]$:
+\begin{itemize}
+\item Quando $k=0$: tem-se $L(p\mid 0)=(1-p)^{50}$, função estritamente decrescente em $[0,1]$, cujo máximo ocorre em $\hat p=0=0/50$.
+\item Quando $k=50$: tem-se $L(p\mid 50)=p^{50}$, função estritamente crescente em $[0,1]$, cujo máximo ocorre em $\hat p=1=50/50$.
+\end{itemize}
+
+\subsubsection*{Expressão Final do Estimador}
+
+Unificando o caso interior e os casos de fronteira, a estimativa de máxima verossimilhança para qualquer observação $k\in\{0,1,\ldots,50\}$ é $\hat p=k/50$. Em termos da variável aleatória $X$, o estimador de máxima verossimilhança (MLE) de $p$ para uma amostra de tamanho $n=50$ é expresso por:
+\[
+\hat p=\frac{X}{50}\qquad\text{ou, de forma geral para tamanho amostral }n,\qquad\hat p=\frac{X}{n}.
+\]
+
+A Tabela~\ref{tab:mle} resume as expressões obtidas para a estimação por máxima verossimilhança do parâmetro $p$.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}p{0.37\textwidth}p{0.57\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{Expressão Analítica ($n=50$)} \\
+\midrule
+Função de verossimilhança & $\displaystyle L(p\mid k)=\binom{50}{k}p^k(1-p)^{50-k}$ \\
+Função de log-verossimilhança & $\displaystyle \ell(p\mid k)=\ln\binom{50}{k}+k\ln(p)+(50-k)\ln(1-p)$ \\
+Equação de verossimilhança & $\displaystyle \frac{k}{p}-\frac{50-k}{1-p}=0$ \\
+Estimador de máxima verossimilhança (MLE) & $\displaystyle \hat p=\frac{X}{50}\quad\text{(estimativa: }\hat p=\frac{k}{50}\text{)}$ \\
+\bottomrule
+\end{tabular}
+\caption{Resumo da derivação do estimador de máxima verossimilhança para $p$.}
+\label{tab:mle}
+\end{table}
+
+O resultado obtido indica que o estimador de máxima verossimilhança de $p$ no modelo binomial corresponde à proporção amostral de requisições que exigiram processamento adicional no lote de 50 requisições.
+
+\end{document}
