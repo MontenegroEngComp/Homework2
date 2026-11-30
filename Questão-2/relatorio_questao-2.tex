@@ -1,0 +1,201 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{siunitx}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\sisetup{output-decimal-marker={,}}
+\setcounter{section}{1}
+\numberwithin{equation}{section}
+\title{Homework 2 --- Questão 2\\[3pt]\large Modelagem de Alertas Críticos: Distribuição Binomial e Aproximação de Poisson}
+\author{Allan Martins Gadelha\\Clarisse Maria Cabral Montenegro\\Maria Luisa Fernandes de Mendonça\\Sara de Sousa Magalhães}
+\date{TI0111 --- Estatística para Engenheiros}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Questão 2: modelagem dos alertas críticos}\label{sec:q2}
+\subsection{Introdução e definição do problema}\label{sec:intro}
+O serviço web estudado na Questão 1 registra alertas críticos associados às requisições recebidas. Nesta questão, a variável aleatória $Y$ representa o número de alertas críticos gerados durante um dia de operação. Admite-se que cada requisição gere um alerta independentemente das demais e com probabilidade constante $p_{\mathrm{alerta}}$. O objetivo é identificar a distribuição exata de $Y$, estabelecer uma aproximação de Poisson, comparar as medidas teóricas de ambos os modelos e avaliar a aproximação por meio de simulação em R.
+
+Os dados deste estudo são parâmetros teóricos definidos no enunciado e resultados simulados, não uma base de registros reais do servidor. Utilizam-se as funções nativas \texttt{dbinom()}, \texttt{dpois()} e \texttt{rbinom()}, além de recursos básicos para gráficos e estatísticas descritivas.
+
+A partir da Questão 1, a variável que conta requisições com processamento adicional em um lote de $50$ requisições é
+\begin{equation}
+X\sim\operatorname{Binomial}(50,0{,}08).
+\end{equation}
+Consequentemente,
+\begin{align}
+m=E[X]&=50(0{,}08)=\boxed{4},\\
+\operatorname{Var}(X)&=50(0{,}08)(0{,}92)=3{,}68,\\
+c=DP(X)&=\sqrt{3{,}68}\approx\boxed{1{,}9183326093}.
+\end{align}
+As grandezas $m$ e $c$ definem, por hipótese do exercício, os parâmetros do processo diário de alertas. O uso de $c$ como parâmetro de intensidade de alertas é uma \emph{hipótese de modelagem} do enunciado, não uma relação causal ou empírica estabelecida.
+
+\subsection{Cálculo de $N$, $p_{\mathrm{alerta}}$ e aproximação de Poisson}\label{sec:2.1}
+\subsubsection{Número diário de requisições e probabilidade de alerta}
+O enunciado estabelece que o servidor recebe $N=\operatorname{round}(m\times10^6)$ requisições por dia. Logo,
+\begin{equation}
+N=\operatorname{round}(4\times10^6)=\boxed{4\,000\,000\text{ requisições/dia}}.
+\end{equation}
+A probabilidade de cada requisição gerar um alerta crítico é
+\begin{align}
+p_{\mathrm{alerta}}&=\frac{c}{N}=\frac{\sqrt{3{,}68}}{4\,000\,000}\\
+&\approx\boxed{4{,}7958315233\times10^{-7}}.
+\end{align}
+Esse valor muito pequeno corresponde a cerca de $0{,}0000479583\%$ por requisição.
+
+\subsubsection{Distribuição exata e modelo aproximado}
+Como há $N$ ensaios independentes e cada requisição pode ou não produzir um alerta, a distribuição \emph{exata} de $Y$ é binomial:
+\begin{equation}\label{eq:exata}
+\boxed{Y\sim\operatorname{Binomial}\!\left(4\,000\,000,\frac{\sqrt{3{,}68}}{4\,000\,000}\right).}
+\end{equation}
+Sua função massa de probabilidade é
+\begin{equation}
+P(Y=k)=\binom{N}{k}p_{\mathrm{alerta}}^k(1-p_{\mathrm{alerta}})^{N-k},\qquad k=0,1,\ldots,N.
+\end{equation}
+Para $N$ muito grande e $p_{\mathrm{alerta}}$ muito pequeno, mantendo $Np_{\mathrm{alerta}}$ finito, a distribuição binomial é bem aproximada por Poisson. Neste problema,
+\begin{align}
+\lambda&=Np_{\mathrm{alerta}}=N\frac{c}{N}=c\\
+&=\sqrt{3{,}68}\approx\boxed{1{,}9183326093}.
+\end{align}
+Portanto,
+\begin{equation}\label{eq:poisson}
+\boxed{Y\ \dot\sim\ \operatorname{Poisson}(\lambda),\qquad \lambda=\sqrt{3{,}68},}
+\end{equation}
+com PMF aproximada
+\begin{equation}\label{eq:pmfpoisson}
+P(Y=k)\approx\frac{e^{-\lambda}\lambda^k}{k!}=\frac{e^{-\sqrt{3{,}68}}(\sqrt{3{,}68})^k}{k!},\qquad k=0,1,2,\ldots.
+\end{equation}
+O suporte da aproximação de Poisson não tem limite superior, ao contrário do suporte binomial, mas a probabilidade de contagens muito elevadas é desprezível para o valor de $\lambda$ considerado.
+
+\subsubsection{Verificação da adequação da aproximação}
+A aproximação é apropriada porque $N=4\,000\,000$ é muito grande, $p_{\mathrm{alerta}}\approx4{,}796\times10^{-7}$ é muito pequeno e $\lambda=Np_{\mathrm{alerta}}\approx1{,}9183$ permanece moderado. Para ilustrar, a Tabela~\ref{tab:pmfs} reproduz a comparação entre as PMFs realizada no item 2.1 do grupo com as funções \texttt{dbinom()} e \texttt{dpois()}.
+\begin{table}[htbp]
+\centering\small
+\caption{PMFs binomial exata e de Poisson para $k=0,\ldots,6$, conforme o relatório do item 2.1.}\label{tab:pmfs}
+\begin{tabular}{rrrr}
+\toprule
+$k$ & Binomial exata & Poisson aproximada & Diferença absoluta \\
+\midrule
+0 & 0,1468515 & 0,1468516 & $6{,}76\times10^{-8}$\\
+1 & 0,2817103 & 0,2817102 & $5{,}52\times10^{-9}$\\
+2 & 0,2702070 & 0,2702070 & $6{,}73\times10^{-8}$\\
+3 & 0,1727823 & 0,1727823 & $3{,}95\times10^{-8}$\\
+4 & 0,0828635 & 0,0828635 & $3{,}45\times10^{-9}$\\
+5 & 0,0317919 & 0,0317919 & $1{,}79\times10^{-8}$\\
+6 & 0,0101646 & 0,0101646 & $1{,}35\times10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+A diferença máxima informada para esses pontos é da ordem de $6{,}755\times10^{-8}$. A forte proximidade entre as probabilidades pontuais é coerente com as condições da aproximação e antecipa a concordância entre as medidas dos dois modelos.
+
+\subsection{Valor esperado e variância: distribuição exata versus Poisson}\label{sec:2.2}
+\subsubsection{Valor esperado e variância pelo modelo binomial exato}
+Para $Y\sim\operatorname{Binomial}(N,p_{\mathrm{alerta}})$, tem-se
+\begin{equation}
+E_{\mathrm{exata}}[Y]=Np_{\mathrm{alerta}},\qquad
+\operatorname{Var}_{\mathrm{exata}}(Y)=Np_{\mathrm{alerta}}(1-p_{\mathrm{alerta}}).
+\end{equation}
+Substituindo os valores da Seção~\ref{sec:2.1},
+\begin{align}
+E_{\mathrm{exata}}[Y]&=4\,000\,000\,\frac{\sqrt{3{,}68}}{4\,000\,000}\\
+&=\boxed{\sqrt{3{,}68}\approx1{,}9183326093},\\[2pt]
+\operatorname{Var}_{\mathrm{exata}}(Y)&=\sqrt{3{,}68}\left(1-\frac{\sqrt{3{,}68}}{4\,000\,000}\right)\\
+&=\sqrt{3{,}68}-\frac{3{,}68}{4\,000\,000}\\
+&=\boxed{1{,}9183316893}.
+\end{align}
+A contagem média esperada é, portanto, de aproximadamente $1{,}9183$ alertas críticos por dia.
+
+\subsubsection{Valor esperado e variância pela aproximação de Poisson}
+Para $Y\dot\sim\operatorname{Poisson}(\lambda)$, o valor esperado e a variância são ambos iguais a $\lambda$. Logo,
+\begin{align}
+E_{\mathrm{Poisson}}[Y]&=\lambda=\boxed{1{,}9183326093},\\
+\operatorname{Var}_{\mathrm{Poisson}}(Y)&=\lambda=\boxed{1{,}9183326093}.
+\end{align}
+A Tabela~\ref{tab:momentos} sintetiza a comparação.
+\begin{table}[htbp]
+\centering
+\caption{Valor esperado e variância diária de $Y$ segundo cada modelo.}\label{tab:momentos}
+\begin{tabular}{lcc}
+\toprule
+Medida & Binomial exata & Poisson aproximada\\
+\midrule
+$E[Y]$ & $1{,}9183326093$ & $1{,}9183326093$\\
+$\operatorname{Var}(Y)$ & $1{,}9183316893$ & $1{,}9183326093$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Quantificação da diferença}
+As médias coincidem exatamente por construção, pois $\lambda=Np_{\mathrm{alerta}}$. A diferença absoluta entre as variâncias é
+\begin{align}
+\Delta_{\mathrm{Var}}&=\operatorname{Var}_{\mathrm{Poisson}}(Y)-\operatorname{Var}_{\mathrm{exata}}(Y)\\
+&=Np_{\mathrm{alerta}}^2=\frac{c^2}{N}=\frac{3{,}68}{4\,000\,000}\\
+&=\boxed{9{,}2\times10^{-7}}.
+\end{align}
+A diferença relativa, tomando a variância de Poisson como referência, é
+\begin{equation}
+\frac{\Delta_{\mathrm{Var}}}{\operatorname{Var}_{\mathrm{Poisson}}(Y)}\times100\%
+=p_{\mathrm{alerta}}\times100\%\approx0{,}0000479583\%.
+\end{equation}
+A variância exata é ligeiramente menor devido ao fator $(1-p_{\mathrm{alerta}})$, mas a discrepância é desprezível na escala do problema. A concordância teórica entre os modelos é, portanto, excelente.
+
+\subsection{Simulação de dias de operação e comparação gráfica}\label{sec:2.3}
+\subsubsection{Procedimento computacional}
+Conforme o relatório do item 2.3 produzido pelo grupo, foram simulados $10\,000$ dias de operação a partir da distribuição binomial exata, com semente fixa \texttt{set.seed(123)}. A função \texttt{rbinom()} foi utilizada para gerar as contagens diárias de alertas e a função \texttt{dpois()} para calcular as probabilidades teóricas sob a aproximação de Poisson. As frequências relativas empíricas foram então comparadas à PMF de Poisson.
+
+A simulação preserva os parâmetros $N=4\,000\,000$ e $p_{\mathrm{alerta}}=\sqrt{3{,}68}/4\,000\,000$ estabelecidos nos itens anteriores. Por serem números aleatórios, as estatísticas descritivas podem variar entre simulações com sementes ou sequências de chamadas diferentes. Os valores apresentados a seguir são os reportados no documento original do grupo.
+
+\subsubsection{Gráfico comparativo e interpretação}
+A Figura~\ref{fig:comparacao} reproduz o gráfico apresentado no relatório do item 2.3. As barras representam as frequências relativas observadas na simulação da binomial exata; os pontos interligados apresentam as probabilidades previstas pela aproximação de Poisson.
+
+\begin{figure}[htbp]
+\centering
+    \includegraphics[width=1.0\linewidth]{2.3.grafico_binomial_poisson.png}
+\caption{Frequências relativas simuladas em $10\,000$ dias (binomial exata) e PMF de Poisson com $\lambda=\sqrt{3{,}68}\approx1{,}9183$. Figura proveniente do relatório do item 2.3.}\label{fig:comparacao}
+\end{figure}
+
+No documento de simulação, os alertas diários observados variaram de $0$ a $9$, com frequências mais elevadas em $y=1$ ($0{,}2852$) e $y=2$ ($0{,}2740$). O gráfico mostra correspondência visual entre os valores empíricos e a PMF de Poisson, com moda em torno de $y=1$ e assimetria à direita.
+
+\subsubsection{Estatísticas descritivas e comparação com a teoria}
+A Tabela~\ref{tab:simulacao} reúne as medidas apresentadas no documento do item 2.3 e os momentos dos dois modelos calculados na Seção~\ref{sec:2.2}. Na simulação, utilizou-se variância amostral; no modelo teórico, variância populacional da distribuição.
+\begin{table}[htbp]
+\centering\small
+\caption{Medidas resumidas do experimento de simulação e dos modelos teóricos.}\label{tab:simulacao}
+\begin{tabular}{lccc}
+\toprule
+Medida & Simulação (10.000 dias) & Binomial exata & Poisson\\
+\midrule
+Média & $1{,}9026$ & $1{,}9183$ & $1{,}9183$\\
+Variância & $1{,}8719$ & $1{,}918332$ & $1{,}9183$\\
+Desvio padrão & $1{,}3682$ & $1{,}3850$ & $1{,}3850$\\
+\bottomrule
+\end{tabular}
+\end{table}
+A média empírica $1{,}9026$ apresenta uma diferença de aproximadamente $0{,}0157$ em relação à média teórica $1{,}9183$. A variância e o desvio padrão da simulação também são próximos dos resultados esperados. Essas diferenças são compatíveis com a variabilidade de uma amostra finita de $10\,000$ dias, sobretudo porque os modelos teóricos praticamente coincidem.
+
+\subsubsection{Erros de aproximação e teste de aderência}
+O relatório do item 2.3 informa que a maior diferença absoluta entre as frequências relativas simuladas e a PMF de Poisson foi de $0{,}0039$ (em $y=4$), com erro médio absoluto de $0{,}0017$. Para as PMFs \emph{teóricas} da binomial e de Poisson, a diferença máxima relatada foi $6{,}7552\times10^{-8}$, muito menor que o desvio observado na simulação.
+
+O mesmo documento apresenta um teste de aderência qui-quadrado após agrupar a cauda $y\ge7$, com estatística $\chi^2=6{,}1232$, $7$ graus de liberdade e $p$-valor de $0{,}5254$. Para um nível de significância de $5\%$, o valor informado não fornece evidências contra a aderência dos dados simulados ao modelo de Poisson. Essa conclusão não demonstra igualdade exata das distribuições; indica apenas que a simulação é compatível com a aproximação proposta.
+
+\subsection{Síntese dos resultados e conclusão}\label{sec:conclusao}
+O estudo da Questão 2 conduz ao modelo exato $Y\sim\operatorname{Binomial}(4\,000\,000,p_{\mathrm{alerta}})$, em que $p_{\mathrm{alerta}}=\sqrt{3{,}68}/4\,000\,000\approx4{,}7958\times10^{-7}$. Como o número de requisições é muito grande e a probabilidade individual de alerta é extremamente pequena, obtém-se a aproximação $Y\dot\sim\operatorname{Poisson}(\lambda)$, com $\lambda=\sqrt{3{,}68}\approx1{,}9183$.
+
+Os valores esperados dos dois modelos são idênticos, enquanto suas variâncias diferem em apenas $9{,}2\times10^{-7}$, ou aproximadamente $0{,}00004796\%$ da variância de Poisson. A comparação das PMFs e a simulação de $10\,000$ dias apresentadas nos documentos do grupo são consistentes com essa proximidade teórica. Assim, para a análise da frequência diária de alertas críticos nas condições estabelecidas, a distribuição de Poisson oferece uma aproximação simples e de excelente precisão.
+
+\subsection*{Materiais utilizados}
+Este relatório consolida os três materiais do grupo: o estudo da aproximação de Poisson (item 2.1), a comparação de média e variância (item 2.2) e a simulação (item 2.3). Também foi consultado o enunciado oficial do Homework 2. Os resultados da simulação e o gráfico foram incorporados conforme o documento do item 2.3; a consolidação não constitui uma nova execução do experimento em R.
+
+\end{document}
