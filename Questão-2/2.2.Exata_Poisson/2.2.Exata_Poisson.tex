@@ -1,0 +1,100 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{microtype}
+
+\begin{document}
+
+\setcounter{section}{1}
+\setcounter{subsection}{1}
+\subsection{Valor Esperado e Variância de $Y$: Distribuição Exata e Aproximação de Poisson}
+\label{sec:questao_2_2}
+
+Nesta etapa, compara-se o valor esperado e a variância do número diário de alertas críticos $Y$ obtidos pelo modelo binomial exato e pela aproximação de Poisson. São utilizados os parâmetros estabelecidos nas Questões 1 e 2.1, sem a necessidade de uma amostra observada ou de simulação nesta etapa.
+
+Da Questão 1, tem-se $X\sim\operatorname{Binomial}(50;0{,}08)$, com
+\begin{align*}
+ m=E[X]&=50\cdot0{,}08=4,\\
+ c=DP(X)&=\sqrt{50\cdot0{,}08\cdot0{,}92}=\sqrt{3{,}68}\approx1{,}9183326093.
+\end{align*}
+Conforme definido no enunciado e calculado no item 2.1,
+\begin{align*}
+N&=\operatorname{round}(m\cdot10^6)=4\,000\,000,\\
+p_{\mathrm{alerta}}&=\frac{c}{N}=\frac{\sqrt{3{,}68}}{4\,000\,000}\approx4{,}7958315233\times10^{-7},\\
+\lambda&=Np_{\mathrm{alerta}}=c=\sqrt{3{,}68}\approx1{,}9183326093.
+\end{align*}
+
+\subsubsection{Distribuição binomial exata}
+
+Cada uma das $N$ requisições gera independentemente um alerta com probabilidade constante $p_{\mathrm{alerta}}$. Portanto,
+\[
+Y\sim\operatorname{Binomial}(N,p_{\mathrm{alerta}}).
+\]
+O valor esperado da distribuição binomial é
+\begin{align*}
+E_{\mathrm{exata}}[Y]
+ &=Np_{\mathrm{alerta}}\\
+ &=4\,000\,000\cdot\frac{\sqrt{3{,}68}}{4\,000\,000}\\
+ &=\boxed{\sqrt{3{,}68}\approx1{,}9183326093}.
+\end{align*}
+A variância exata é
+\begin{align*}
+\operatorname{Var}_{\mathrm{exata}}(Y)
+ &=Np_{\mathrm{alerta}}(1-p_{\mathrm{alerta}})\\
+ &=\sqrt{3{,}68}\left(1-\frac{\sqrt{3{,}68}}{4\,000\,000}\right)\\
+ &=\sqrt{3{,}68}-\frac{3{,}68}{4\,000\,000}\\
+ &=\boxed{1{,}9183316893}.
+\end{align*}
+
+\subsubsection{Aproximação de Poisson}
+
+Pela aproximação obtida no item 2.1,
+\[
+Y\approx\operatorname{Poisson}(\lambda),\qquad \lambda=\sqrt{3{,}68}.
+\]
+Na distribuição de Poisson, o valor esperado e a variância são iguais ao parâmetro $\lambda$:
+\begin{align*}
+E_{\mathrm{Poisson}}[Y]&=\lambda=\boxed{1{,}9183326093},\\
+\operatorname{Var}_{\mathrm{Poisson}}(Y)&=\lambda=\boxed{1{,}9183326093}.
+\end{align*}
+
+\subsubsection{Comparação entre os modelos}
+
+A Tabela~\ref{tab:comparacao} sintetiza os valores calculados, confirmados por operações aritméticas em R sem pacotes adicionais.
+\begin{table}[htbp]
+\centering
+\caption{Valor esperado e variância de $Y$ pelos dois modelos.}
+\label{tab:comparacao}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Medida} & \textbf{Binomial exata} & \textbf{Poisson} \\
+\midrule
+$E[Y]$ & $1{,}9183326093$ & $1{,}9183326093$ \\
+$\operatorname{Var}(Y)$ & $1{,}9183316893$ & $1{,}9183326093$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os valores esperados coincidem exatamente, pois $\lambda=Np_{\mathrm{alerta}}$. A diferença absoluta entre as variâncias é
+\begin{align*}
+\Delta_{\mathrm{Var}}
+ &=\operatorname{Var}_{\mathrm{Poisson}}(Y)-\operatorname{Var}_{\mathrm{exata}}(Y)\\
+ &=Np_{\mathrm{alerta}}^2
+ =\frac{c^2}{N}
+ =\frac{3{,}68}{4\,000\,000}\\
+ &=\boxed{9{,}2\times10^{-7}}.
+\end{align*}
+A diferença relativa, tomando como referência a variância de Poisson, é
+\[
+\frac{\Delta_{\mathrm{Var}}}{\operatorname{Var}_{\mathrm{Poisson}}(Y)}\times100\%
+=p_{\mathrm{alerta}}\times100\%
+\approx0{,}0000479583\%.
+\]
+
+A variância binomial é ligeiramente menor devido ao fator $(1-p_{\mathrm{alerta}})$. Entretanto, como $N$ é muito grande e $p_{\mathrm{alerta}}$ é muito pequeno, a diferença é desprezível para a precisão usual dos resultados. Conclui-se que a aproximação de Poisson reproduz o valor esperado exatamente e a variância com excelente precisão, sendo adequada neste cenário.
+
+\end{document}
