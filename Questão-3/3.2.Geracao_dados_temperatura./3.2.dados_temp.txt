@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{icomma}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+% Ajusta a numeração para iniciar em 3.2 no documento avulso.
+% Ao integrar ao relatório principal, remova o preâmbulo, os comandos \setcounter
+% e substitua "Seção~3.1" pela referência cruzada \ref{sec:q3_1}.
+\setcounter{section}{3}
+\setcounter{subsection}{1}
+
+\subsection{Geração Sequencial de Temperaturas Simuladas}
+\label{sec:q3_2}
+
+Com base na implementação desenvolvida na Seção~3.1, o objetivo desta etapa é gerar dois conjuntos de $n_T = 400$ medições simuladas de temperatura da CPU segundo o modelo teórico $T \sim \mathcal{N}(62;\, 3,5^2)$: o primeiro por meio da transformação de Box-Muller e o segundo utilizando o gerador normal nativo do R (\texttt{rnorm()}).
+
+Relembrando o método detalhado na Seção~3.1, a transformação de Box-Muller converte pares de variáveis aleatórias uniformes independentes $U_1, U_2 \sim \mathcal{U}(0, 1)$ em variáveis normais padrão independentes:
+\[
+Z_1 = \sqrt{-2\ln(U_1)}\cos(2\pi U_2), \qquad Z_2 = \sqrt{-2\ln(U_1)}\sin(2\pi U_2),
+\]
+sendo cada valor convertido para a escala de temperatura da CPU pela transformação linear $T = 62 + 3,5Z$.
+
+A simulação foi executada na linguagem R utilizando exclusivamente pacotes base. Para garantir reprodutibilidade e assegurar a pseudoindependência entre as duas amostras, definiu-se a semente pseudoaleatória uma única vez no início do script (\texttt{set.seed(581706)}), gerando-se primeiramente o vetor \texttt{T\_box\_muller} e, em sequência imediata, o vetor \texttt{T\_rnorm}. Dessa forma, cada conjunto consome trechos distintos e disjuntos do fluxo pseudoaleatório, evitando a reutilização de valores uniformes subjacentes. A integridade dos vetores (comprimento exato de 400 observações e ausência de valores não finitos) foi verificada automaticamente via \texttt{stopifnot()}.
+
+A Tabela~\ref{tab:resumo_q3_2} compara as médias e os desvios padrão amostrais obtidos pelos dois métodos com os parâmetros teóricos da distribuição, todos padronizados em três casas decimais.
+
+\begin{table}[h!]
+\centering
+\caption{Comparação entre as estatísticas amostrais ($n_T = 400$) geradas por Box-Muller e por \texttt{rnorm()} e os parâmetros teóricos de $T \sim \mathcal{N}(62;\, 3,5^2)$.}
+\label{tab:resumo_q3_2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Método} & \textbf{Média ($^\circ\text{C}$)} & \textbf{Desvio Padrão ($^\circ\text{C}$)} \\ \midrule
+Box-Muller & $61,982$ & $3,392$ \\
+\texttt{rnorm()} (R) & $62,136$ & $3,572$ \\
+Teórico & $62,000$ & $3,500$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados indicam que ambos os geradores reproduzem adequadamente os parâmetros teóricos de $T \sim \mathcal{N}(62;\, 3,5^2)$. Para uma amostra normal de tamanho $n_T = 400$, o erro-padrão teórico da média é $\sigma / \sqrt{n_T} = 3,5 / 20 = 0,175\,^\circ\text{C}$, e o erro-padrão aproximado do desvio padrão amostral é $\sigma / \sqrt{2(n_T - 1)} \approx 0,124\,^\circ\text{C}$. Os desvios absolutos observados tanto nas médias ($0,018\,^\circ\text{C}$ em Box-Muller e $0,136\,^\circ\text{C}$ em \texttt{rnorm()}) quanto nos desvios padrão ($0,108\,^\circ\text{C}$ e $0,072\,^\circ\text{C}$, respectivamente) situam-se todos abaixo de um erro-padrão, sendo plenamente compatíveis com a variabilidade amostral esperada. Os dois vetores são exportados via \texttt{saveRDS()} para o arquivo \texttt{temperaturas\_q3\_2.rds}, garantindo que os itens subsequentes da Questão~3 utilizem exatamente os mesmos dados simulados.
+
+\end{document}
+
