@@ -1,0 +1,73 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\graphicspath{{../imagens/}{imagens/}}
+
+\begin{document}
+
+\setcounter{section}{3}
+\setcounter{subsection}{3}
+
+\subsection{Histogramas das Temperaturas Simuladas e Densidade Normal Teórica}
+\label{sec:q3_4}
+
+Com base nos dois conjuntos de $n_T = 400$ temperaturas simuladas da CPU gerados sequencialmente na Seção~3.2 (com semente única \texttt{set.seed(581706)}), este item tem como objetivo visualizar a distribuição empírica das duas amostras — uma gerada pela transformação de Box--Muller e outra pela função nativa \texttt{rnorm()} do R — por meio de histogramas sobrepostos à função densidade de probabilidade (PDF) normal teórica $T \sim \mathcal{N}(62;\, 3{,}5^2)$, comentando os resultados obtidos.
+
+\subsubsection{Modelo Teórico e Construção dos Histogramas em R}
+
+Para $T \sim \mathcal{N}(\mu, \sigma^2)$ com $\mu = 62\,^\circ\mathrm{C}$ e $\sigma = 3{,}5\,^\circ\mathrm{C}$, a PDF teórica é:
+\begin{equation}
+f_T(t) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(t - \mu)^2}{2\sigma^2}\right)
+       = \frac{1}{3{,}5\sqrt{2\pi}} \exp\!\left(-\frac{(t - 62)^2}{24{,}5}\right), \qquad t \in \mathbb{R},
+\end{equation}
+com pico teórico em $t = 62\,^\circ\mathrm{C}$, onde $f_T(62) \approx 0{,}1140\,(^\circ\mathrm{C})^{-1}$.
+
+Os gráficos foram produzidos em R usando apenas funções base (\texttt{hist()}, \texttt{curve()}, \texttt{dnorm()}, \texttt{abline()} e \texttt{legend()}). Os histogramas foram construídos na escala de densidade (\texttt{freq = FALSE}), de modo que a área total das barras seja igual a $1$ e possa ser comparada diretamente à curva da PDF teórica. Utilizaram-se os mesmos intervalos de classe de largura $1{,}5\,^\circ\mathrm{C}$ em $[51{,}25;\, 73{,}75]\,^\circ\mathrm{C}$ e os mesmos limites nos eixos para permitir comparação direta entre os dois geradores.
+
+\subsubsection{Visualização e Comparação dos Resultados}
+
+A Figura~\ref{fig:hist_comparacao_q3_4} mostra os histogramas de densidade dos dois conjuntos simulados lado a lado, com a curva da distribuição normal teórica e a linha da média $\mu = 62\,^\circ\mathrm{C}$ sobrepostas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth]{3.4.histogramas_comparacao.png}
+\caption{Histogramas de densidade das temperaturas simuladas da CPU ($n_T = 400$) por Box--Muller (esquerda) e \texttt{rnorm()} (direita), sobrepostos à PDF teórica $\mathcal{N}(62;\, 3{,}5^2)$.}
+\label{fig:hist_comparacao_q3_4}
+\end{figure}
+
+A Tabela~\ref{tab:resumo_q3_4} reúne a média, o desvio padrão e os extremos observados nos dois conjuntos simulados em comparação com os parâmetros teóricos.
+
+\begin{table}[H]
+\centering
+\caption{Comparação das medidas resumo das temperaturas simuladas ($n_T = 400$) com os parâmetros teóricos de $\mathcal{N}(62;\, 3{,}5^2)$.}
+\label{tab:resumo_q3_4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Método} & \textbf{Média ($^\circ\mathrm{C}$)} & \textbf{Desvio padrão ($^\circ\mathrm{C}$)} & \textbf{Mínimo ($^\circ\mathrm{C}$)} & \textbf{Máximo ($^\circ\mathrm{C}$)} \\ \midrule
+Box--Muller & $61{,}98$ & $3{,}392$ & $52{,}95$ & $71{,}07$ \\
+\texttt{rnorm()} & $62{,}14$ & $3{,}572$ & $53{,}15$ & $73{,}29$ \\
+Teórico & $62{,}00$ & $3{,}500$ & --- & --- \\ \bottomrule
+\end{tabular}
+\end{table}
+
+A análise dos histogramas e da Tabela~\ref{tab:resumo_q3_4} indica:
+
+\begin{enumerate}
+    \item \textbf{Formato e simetria:} Ambos os histogramas exibem formato unimodal em sino e concentração em torno da média teórica $\mu = 62\,^\circ\mathrm{C}$, acompanhando o contorno da curva normal teórica desde o centro até as caudas.
+
+    \item \textbf{Aderência e variações locais:} As barras seguem de perto a PDF de $\mathcal{N}(62;\, 3{,}5^2)$. Pequenos desvios em classes isoladas — como a barra ligeiramente acima da curva em $[60{,}25;\, 61{,}75]\,^\circ\mathrm{C}$ no conjunto de Box--Muller e em $[61{,}75;\, 63{,}25]\,^\circ\mathrm{C}$ no conjunto de \texttt{rnorm()} — são esperados pela variabilidade amostral de uma amostra finita ($n_T = 400$) e pelo agrupamento em intervalos de classe.
+
+    \item \textbf{Comparação entre Box--Muller e \texttt{rnorm()}:} As médias ($61{,}98\,^\circ\mathrm{C}$ e $62{,}14\,^\circ\mathrm{C}$) e os desvios padrão ($3{,}392\,^\circ\mathrm{C}$ e $3{,}572\,^\circ\mathrm{C}$) ficaram muito próximos dos valores teóricos ($62{,}00\,^\circ\mathrm{C}$ e $3{,}500\,^\circ\mathrm{C}$). Enquanto o conjunto de Box--Muller apresentou dispersão ligeiramente menor e variação entre $52{,}95\,^\circ\mathrm{C}$ e $71{,}07\,^\circ\mathrm{C}$, o conjunto de \texttt{rnorm()} alcançou $73{,}29\,^\circ\mathrm{C}$ na cauda superior. Em conjunto, os gráficos confirmam que a implementação de Box--Muller reproduz a distribuição normal com qualidade equivalente à do gerador nativo do R.
+\end{enumerate}
+
+\end{document}
