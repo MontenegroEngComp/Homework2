@@ -1,0 +1,63 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+
+\begin{document}
+
+\setcounter{section}{2}
+\section{Implementação da Transformação de Box--Muller em R}
+\label{sec:box_muller}
+
+Em condições normais de operação, a temperatura da CPU, denotada por $T$, é modelada por uma distribuição normal com média $\mu=62\,^{\circ}\mathrm{C}$ e desvio padrão $\sigma=3{,}5\,^{\circ}\mathrm{C}$. O objetivo deste item é implementar, em R, a transformação de Box--Muller para gerar variáveis normais padrão e convertêu-las em temperaturas simuladas. São utilizados apenas os parâmetros fornecidos pelo enunciado e o valor esperado obtido na Questão 1; não há um conjunto de observações reais de temperatura nesta etapa.
+
+\subsection{Determinação do número de temperaturas}
+
+Na Questão 1, foi estabelecido que $X\sim\operatorname{Binomial}(50;0{,}08)$. Portanto, o valor esperado é
+\begin{equation}
+ m=E[X]=np=50\cdot 0{,}08=4.
+\end{equation}
+O tamanho da amostra de temperaturas a gerar é definido pela Equação (2) do enunciado:
+\begin{equation}
+ n_T=\operatorname{round}(100m)=\operatorname{round}(100\cdot4)=\boxed{400}.
+\end{equation}
+
+\subsection{Geração de variáveis uniformes independentes}
+
+Para cada par de variáveis normais padrão, geram-se duas variáveis aleatórias independentes $U_1,U_2\sim\operatorname{Unif}(0,1)$. Como a transformação produz dois valores normais por par, o número necessário de pares é
+\begin{equation}
+ n_{\mathrm{pares}}=\left\lceil\frac{n_T}{2}\right\rceil=200.
+\end{equation}
+A função \texttt{runif()} do R é empregada para gerar, separadamente, os dois vetores de variáveis uniformes. Por segurança numérica, eventuais valores exatamente iguais a zero em $U_1$ são substituídos pelo menor número positivo normalizado disponível em R, evitando a avaliação de $\ln(0)$.
+
+\subsection{Transformação de Box--Muller}
+
+A partir de cada par $(U_1,U_2)$, calculam-se as duas variáveis normais padrão independentes pela transformação
+\begin{align}
+ Z_1&=\sqrt{-2\ln(U_1)}\cos(2\pi U_2),\\
+ Z_2&=\sqrt{-2\ln(U_1)}\sin(2\pi U_2).
+\end{align}
+Os resultados são intercalados em um único vetor $Z$ e são mantidas apenas as primeiras $n_T$ posições. Esse procedimento também é válido quando $n_T$ é ímpar, caso em que o valor excedente é descartado. No presente trabalho, como $n_T=400$, não há descarte.
+
+\subsection{Conversão das variáveis normais em temperaturas}
+
+Cada valor normal padrão é transformado em uma temperatura por meio da relação estabelecida no enunciado:
+\begin{equation}
+ T=\mu+\sigma Z=\boxed{62+3{,}5Z}.
+\end{equation}
+Dessa maneira, obtém-se um vetor com $400$ temperaturas simuladas, em graus Celsius, que seguem o modelo teórico $T\sim\mathcal{N}(62;3{,}5^2)$.
+
+\subsection{Implementação e verificação em R}
+
+A implementação utiliza exclusivamente funções básicas do R: \texttt{runif()}, \texttt{sqrt()}, \texttt{log()}, \texttt{cos()}, \texttt{sin()}, \texttt{ceiling()} e operações com vetores. A semente \texttt{set.seed(581706)} é definida uma única vez antes da geração para permitir reprodutibilidade; se os itens subsequentes forem executados no mesmo script, a semente não deve ser redefinida entre as amostras.
+
+A verificação computacional consiste em conferir que os vetores $Z$ e $T$ possuem exatamente $400$ elementos e que, para cada posição $i$, vale $T_i=62+3{,}5Z_i$. Os valores numéricos específicos das temperaturas dependem da sequência pseudoaleatória gerada pelo R e, por isso, não são fixados antecipadamente neste relatório.
+
+\subsection{Interpretação}
+
+A transformação de Box--Muller permite construir valores com distribuição normal padrão a partir de variáveis uniformes independentes. A transformação linear posterior ajusta a média e o desvio padrão aos parâmetros de temperatura da CPU. Assim, o procedimento atende às alíneas (a), (b) e (c) do item 3.1 e fornece os dados simulados necessários para as análises seguintes da Questão 3.
+
+\end{document}
