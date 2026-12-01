@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[main,import]{brazilian}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,booktabs,xcolor}
+
+\definecolor{azul}{HTML}{143C53}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\pagestyle{empty}
+
+\begin{document}
+
+{\sffamily\bfseries\color{azul} TI0111 \enspace\textbar\enspace Estatística para Engenheiros\par}
+\vspace{2pt}
+{\sffamily\LARGE\bfseries Homework 2 \enspace\textbar\enspace Item 4.1\par}
+{\large Simulação de pares de requisições e temperaturas\par}
+\vspace{5pt}
+{\color{azul}\hrule height 0.7pt}
+\vspace{4pt}
+
+Foram simulados 100 pares $(X_i,T_i)$ em R. Em um lote de 50 requisições, $X_i$ conta quantas exigem processamento adicional. A variável $T_i$ representa a temperatura da CPU em graus Celsius. Aplicou-se a equação (1) da Questão 1 com a maior matrícula do grupo, $M=581706$.
+\[
+  p=0{,}05+\frac{M\bmod 100}{200}=0{,}05+\frac{6}{200}=0{,}08.
+\]
+Foram usadas as distribuições $X\sim\mathrm{Binomial}(50,\,0{,}08)$ e $T\sim N(62,\,3{,}5^2)$ das Questões 1 e 3.
+
+\subsection*{Geração dos pares}
+
+As distribuições marginais admitem diferentes formas de dependência. Para representar uma associação positiva, adotou-se um fator normal comum $Z_i$ e um termo de variação térmica independente $E_i$. Para cada observação, foram gerados $Z_i,E_i\overset{\text{ind.}}{\sim}N(0,1)$ com \texttt{rnorm()}, usando a semente \texttt{581706}. Denotando por $\Phi$ a função de distribuição acumulada da normal padrão, definiram-se
+\begin{align*}
+  X_i &= F_X^{-1}\!\bigl(\Phi(Z_i)\bigr), \\
+  T_i &= 62+3{,}5\bigl(\rho Z_i+\sqrt{1-\rho^2}\, E_i\bigr),
+  \qquad \rho=0{,}5.
+\end{align*}
+
+No primeiro cálculo, \texttt{pnorm()} transforma $Z_i$ em um valor uniforme em $(0,1)$, e \texttt{qbinom()} aplica o quantil binomial $F_X^{-1}$. No segundo, a combinação de normais tem média zero e variância $\rho^2+(1-\rho^2)=1$, da qual resultam a média $62$ e o desvio padrão $3{,}5$ de $T_i$.
+
+O fator $Z_i$ é compartilhado dentro de cada par. Valores maiores de $Z_i$ tendem a produzir contagens maiores e elevam a temperatura esperada no modelo. O valor $\rho=0{,}5$ foi escolhido para a simulação e representa a correlação entre as duas variáveis normais que geram $X_i$ e $T_i$. A associação entre as variáveis observadas decorre dessa hipótese de simulação.
+
+\subsection*{Amostra simulada}
+
+A tabela apresenta os seis primeiros pares. O arquivo \texttt{pares-item-4-1.csv} contém as 100 observações com a precisão exportada pelo R.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+\textbf{Observação} & \textbf{$X$ (requisições)} & \textbf{$T$ ($^\circ$C)} \\
+\midrule
+1 & 7 & $61{,}8640$ \\
+2 & 6 & $63{,}4122$ \\
+3 & 2 & $58{,}1550$ \\
+4 & 7 & $66{,}5499$ \\
+5 & 5 & $61{,}7847$ \\
+6 & 5 & $63{,}3668$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para reproduzir a amostra, execute \texttt{Rscript item-4-1.R}. O script utiliza apenas funções do R base e grava o CSV no diretório de execução.
+
+\end{document}
