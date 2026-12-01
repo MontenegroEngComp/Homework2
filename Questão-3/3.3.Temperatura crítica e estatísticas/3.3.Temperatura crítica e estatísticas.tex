@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[main,import]{brazilian}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,booktabs,xcolor}
+
+\definecolor{azul}{HTML}{143C53}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\pagestyle{empty}
+
+\begin{document}
+
+{\sffamily\bfseries\color{azul} TI0111 \enspace\textbar\enspace Estatística para Engenheiros\par}
+\vspace{2pt}
+{\sffamily\LARGE\bfseries Homework 2 \enspace\textbar\enspace Item 3.3\par}
+{\large Temperatura crítica da CPU e comparação das simulações\par}
+\vspace{5pt}
+{\color{azul}\hrule height 0.7pt}
+\vspace{4pt}
+
+O objetivo é determinar a temperatura crítica no modelo $T\sim N(62,\,3{,}5^2)$ e comparar as probabilidades teóricas com as proporções observadas. Para $X\sim\mathrm{Binomial}(50,\,0{,}08)$, tem-se $E[X]=4$ e $n_T=\operatorname{round}(100\cdot4)=400$. No R base, as duas amostras de 400 temperaturas foram geradas sequencialmente com a semente \texttt{581706}, primeiro por Box--Muller e depois por \texttt{rnorm()}.
+
+\subsection*{Temperatura crítica}
+
+A probabilidade de referência da Questão 1 foi calculada pela cauda binomial com \texttt{pbinom()}. Como o evento inclui $X=4$, o complemento é $P(X\leq 3)$.
+\[
+ r=P(X\geq4)
+   =1-\sum_{k=0}^{3}\binom{50}{k}(0{,}08)^k(0{,}92)^{50-k}
+   \approx 0{,}57470433.
+\]
+Denotando por $\Phi$ a distribuição acumulada da normal padrão, tem-se $\Phi((T_{\mathrm{crit}}-62)/3{,}5)=1-r$. A inversão, efetuada com \texttt{qnorm()}, resulta em
+\[
+ T_{\mathrm{crit}}=62+3{,}5\,\Phi^{-1}(1-r)
+       \approx \boxed{61{,}3407\,{}^\circ\mathrm{C}}.
+\]
+
+\subsection*{(a)--(c) Estatísticas amostrais}
+
+O desvio padrão amostral foi calculado com \texttt{sd()}, usando $n_T-1$ no denominador da variância. Todos os valores da tabela estão em $^\circ\mathrm{C}$.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Estatística} & \textbf{Box--Muller} & \textbf{\texttt{rnorm()}} \\
+\midrule
+Média & $61{,}9821$ & $62{,}1359$ \\
+Desvio padrão & $3{,}3918$ & $3{,}5721$ \\
+Mínimo & $52{,}9452$ & $53{,}1536$ \\
+Máximo & $71{,}0699$ & $73{,}2922$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{(d)--(e) Probabilidades teóricas e empíricas}
+
+Se $F_T(t)=\Phi((t-62)/3{,}5)$, as probabilidades teóricas são $1-F_T(68)$ e $F_T(65)-F_T(60)$, calculadas com \texttt{pnorm()}. Cada probabilidade empírica é a contagem do evento dividida por 400. O limiar foi aplicado antes do arredondamento.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Evento} & \textbf{Teórica} & \textbf{Box--Muller} & \textbf{\texttt{rnorm()}} \\
+\midrule
+$T>68$ & $4{,}32\%$ & $5{,}00\%$ (20) & $5{,}00\%$ (20) \\
+$60<T<65$ & $52{,}05\%$ & $51{,}00\%$ (204) & $49{,}25\%$ (197) \\
+$T>T_{\mathrm{crit}}$ & $57{,}47\%$ & $54{,}00\%$ (216) & $60{,}75\%$ (243) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Na comparação com $r$, a proporção ficou $3{,}47$ pontos percentuais abaixo no Box--Muller e $3{,}28$ pontos percentuais acima no \texttt{rnorm()}. As diferenças refletem a variabilidade das proporções em amostras finitas.
+
+\end{document}
