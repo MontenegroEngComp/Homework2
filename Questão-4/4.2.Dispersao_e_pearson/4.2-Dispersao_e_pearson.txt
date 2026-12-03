@@ -1,0 +1,70 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{icomma}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+\setcounter{section}{4}
+\setcounter{subsection}{1}
+
+\subsection{Diagrama de Dispersão e Correlação Linear de Pearson}
+\label{sec:q4_2}
+
+Com base nas $n = 100$ observações emparelhadas $(X_i, T_i)$ geradas na Seção~4.1 (arquivo \texttt{pares-item-4-1.csv}), esta etapa investiga a associação linear entre o número de requisições com processamento adicional ($X$) e a temperatura da CPU ($T$, em $^\circ\text{C}$). Os cálculos e o gráfico foram produzidos em R utilizando exclusivamente pacotes base (\texttt{plot()} e \texttt{cor()}).
+
+\subsubsection{Gráfico de Dispersão}
+
+O diagrama de dispersão representa cada par observado $(X_i, T_i)$ no plano cartesiano e constitui a etapa exploratória inicial para avaliar visualmente a forma (linear ou não linear), a direção, a dispersão e a eventual presença de pontos atípicos (\textit{outliers}) na relação entre duas variáveis. A Figura~\ref{fig:dispersao_q4_2} exibe a dispersão de $T$ em função de $X$.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.78\textwidth]{dispersao_item_4_2.png}
+\caption{Diagrama de dispersão da temperatura da CPU ($T$) em função do número de requisições adicionais ($X$) para $n = 100$ observações simuladas.}
+\label{fig:dispersao_q4_2}
+\end{figure}
+
+Os pontos distribuem-se em colunas verticais porque $X$ é uma variável discreta, assumindo valores inteiros entre $1$ e $9$ na amostra. Observa-se uma tendência crescente compatível com uma relação linear positiva: à medida que $X$ aumenta, os valores de $T$ tendem a se deslocar para patamares mais elevados, mantendo, contudo, dispersão vertical apreciável em cada nível de $X$ e sem \textit{outliers} extremos evidentes.
+
+\subsubsection{Coeficiente de Correlação Linear de Pearson}
+
+O coeficiente de correlação linear amostral de Pearson ($r$) é uma medida adimensional que quantifica a direção e o grau de associação linear entre $X$ e $T$, definida a partir das somas de quadrados ($S_{xx}$, $S_{tt}$) e de produtos cruzados ($S_{xt}$) em torno das médias amostrais:
+\[
+r = \frac{S_{xt}}{\sqrt{S_{xx}\, S_{tt}}}
+  = \frac{\sum_{i=1}^{n}(X_i - \bar{x})(T_i - \bar{t})}
+         {\sqrt{\sum_{i=1}^{n}(X_i - \bar{x})^2 \sum_{i=1}^{n}(T_i - \bar{t})^2}}.
+\]
+Por construção, $-1 \le r \le 1$: valores próximos de $+1$ indicam forte associação linear positiva, valores próximos de $-1$ indicam forte associação linear negativa e valores próximos de $0$ indicam ausência de relação linear.
+
+A Tabela~\ref{tab:correlacao_q4_2} reúne as estatísticas descritivas, as somas intermediárias e o valor de $r$, cuja igualdade entre a expressão analítica e a função nativa \texttt{cor(X, T\_cpu)} foi verificada automaticamente via \texttt{stopifnot()}.
+
+\begin{table}[h!]
+\centering
+\caption{Estatísticas amostrais e cálculo da correlação linear de Pearson ($n = 100$).}
+\label{tab:correlacao_q4_2}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Medida} & \textbf{Valor} \\ \midrule
+Média de $X$ ($\bar{x}$) & $3,8100$ \\
+Desvio padrão de $X$ ($s_X$) & $1,7332$ \\
+Média de $T$ ($\bar{t}$) & $61,9661\,^\circ\text{C}$ \\
+Desvio padrão de $T$ ($s_T$) & $3,4759\,^\circ\text{C}$ \\
+$S_{xx}$ & $297,3900$ \\
+$S_{tt}$ & $1196,1182$ \\
+$S_{xt}$ & $315,6843$ \\
+Coeficiente de Pearson ($r$) & $0,5293$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Interpretação}
+
+O valor obtido ($r = 0,5293$) indica uma associação linear \textbf{positiva e de intensidade moderada} entre $X$ e $T$: lotes com maior número de requisições adicionais tendem, em média, a ocorrer junto a temperaturas mais elevadas da CPU, mas o conhecimento de $X$ não determina $T$ com exatidão devido à variabilidade térmica residual. O resultado é coerente com a dispersão vertical visível na Figura~\ref{fig:dispersao_q4_2} e com o modelo simulado na Seção~4.1, construído com parâmetro de dependência $\rho = 0,5$ e ruído independente. Por fim, ressalta-se que a correlação de Pearson mede apenas associação linear e não implica relação de causalidade entre as variáveis.
+
+\end{document}
+
