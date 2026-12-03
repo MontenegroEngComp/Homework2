@@ -7,36 +7,33 @@
 \usepackage{amsmath, amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{float}
 \usepackage{geometry}
-\geometry{margin=2.4cm}
+\geometry{margin=2.5cm}
 
 \begin{document}
-
 \setcounter{section}{4}
 \setcounter{subsection}{3}
 
-\subsection{Avaliação do Ajuste ($R^2$), Resíduos e Limitações do Modelo Linear}
+\subsection{Qualidade do Ajuste ($R^2$), Análise dos Resíduos e Limitações do Modelo Linear}
+\label{sec:q4_4}
 
-A partir dos $100$ pares $(X_i, T_i)$ simulados no Item~4.1 e da reta de regressão linear simples ajustada por mínimos quadrados ordinários em R (\texttt{lm(T \textasciitilde{} X)}),
+A partir dos $n = 100$ pares $(X_i, T_i)$ e do modelo de regressão linear simples ajustado por mínimos quadrados ordinários na Seção~4.3,
 \[
 \hat{T} = 57{,}9217 + 1{,}0615\,X,
 \]
-avalia-se a qualidade do ajuste pelo coeficiente de determinação ($R^2$) e pelos resíduos, além das limitações desse modelo para o problema.
+avalia-se a qualidade do ajustamento pelo coeficiente de determinação ($R^2$) e pelos resíduos $e_i = T_i - \hat{T}_i$, além das limitações do modelo linear neste contexto.
 
 \subsubsection{Coeficiente de Determinação ($R^2$)}
 
-O modelo obteve $R^2 = 0{,}2802$ e $R^2_{\text{ajustado}} = 0{,}2728$. Isso significa que apenas $28{,}02\%$ da variação observada na temperatura da CPU ($T$) é explicada linearmente pelo número de requisições com processamento adicional ($X$), enquanto os $71{,}98\%$ restantes permanecem nos resíduos.
-
-Esse comportamento faz sentido pela própria forma como os dados foram simulados, já que a temperatura inclui uma parcela relevante de ruído térmico independente de $X$. Assim, embora a reta capte uma tendência média de aumento de $T$ com $X$, o poder explicativo de $X$ sozinho é baixo e não permite prever temperaturas individuais com boa precisão.
+O modelo obteve $R^2 = 0{,}2802$, o que indica que $28{,}02\%$ da variabilidade da temperatura da CPU ($T$) é explicada linearmente pelo número de requisições adicionais ($X$), enquanto os $71{,}98\%$ restantes permanecem nos resíduos. Embora a reta capte a tendência média crescente entre $X$ e $T$, o poder explicativo é baixo devido à componente de ruído térmico independente presente na geração dos dados, de modo que $X$ sozinho não prevê temperaturas individuais com precisão.
 
 \subsubsection{Análise dos Resíduos}
 
-A Tabela~\ref{tab:residuos_q4_4} traz o resumo dos resíduos $e_i = T_i - \hat{T}_i$ obtido no R, e a Figura~\ref{fig:residuos_q4_4} mostra os gráficos de diagnóstico.
+A Tabela~\ref{tab:residuos_q4_4} resume os resíduos do ajuste e a Figura~\ref{fig:residuos_q4_4} apresenta os gráficos de diagnóstico.
 
-\begin{table}[H]
+\begin{table}[h!]
 \centering
-\caption{Resumo dos resíduos do modelo linear ($^\circ\mathrm{C}$).}
+\caption{Resumo dos resíduos do modelo linear ($^\circ\text{C}$).}
 \label{tab:residuos_q4_4}
 \begin{tabular}{@{}cccccc@{}}
 \toprule
@@ -45,23 +42,26 @@ $-5{,}4283$ & $-1{,}9336$ & $0{,}0852$ & $0{,}0000$ & $1{,}7137$ & $7{,}0772$ \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[h!]
 \centering
-\includegraphics[width=0.46\linewidth]{residuos_vs_ajustados.png}
+\includegraphics[width=0.48\textwidth]{residuos_vs_ajustados.png}
 \hfill
-\includegraphics[width=0.46\linewidth]{qqplot_residuos.png}
+\includegraphics[width=0.48\textwidth]{qqplot_residuos.png}
 \caption{Resíduos versus valores ajustados (esquerda) e Q-Q plot normal dos resíduos (direita).}
 \label{fig:residuos_q4_4}
 \end{figure}
 
-Os resíduos têm média zero (como esperado no ajuste por mínimos quadrados) e mediana próxima de zero ($0{,}0852\,^\circ\mathrm{C}$). Porém, o erro padrão residual é de $2{,}964\,^\circ\mathrm{C}$ (com $98$ graus de liberdade) e os desvios variam de $-5{,}4283\,^\circ\mathrm{C}$ a $7{,}0772\,^\circ\mathrm{C}$, confirmando uma dispersão grande dos pontos ao redor da reta.
+Os resíduos estão centrados em zero ($\text{média} = 0{,}0000\,^\circ\text{C}$ e $\text{mediana} = 0{,}0852\,^\circ\text{C}$), com quartis próximos da simetria ($-1{,}9336\,^\circ\text{C}$ e $1{,}7137\,^\circ\text{C}$), mas apresentam amplitude elevada (de $-5{,}4283\,^\circ\text{C}$ a $7{,}0772\,^\circ\text{C}$), refletindo grande dispersão em torno da reta.
 
-No gráfico de resíduos versus valores ajustados, os pontos ficam espalhados ao redor da linha tracejada em zero sem formato curvo evidente e com dispersão parecida nas diferentes faixas de $\hat{T}$, o que sugere variância aproximadamente constante; as colunas verticais aparecem simplesmente porque $X$ assume apenas valores inteiros. Já no Q-Q plot, os pontos acompanham bem a reta diagonal no centro e se afastam apenas de leve nas extremidades, indicando que a suposição de normalidade dos erros é razoável.
+No gráfico de resíduos versus valores ajustados, os pontos distribuem-se em torno de zero sem curvatura evidente nem formato de funil, sugerindo relação linear adequada e variância aproximadamente constante (o alinhamento vertical decorre apenas dos valores inteiros de $X$). No Q-Q plot, os pontos acompanham a diagonal na região central com pequenos desvios nas caudas, indicando normalidade aproximada dos resíduos.
 
 \subsubsection{Limitações do Modelo Linear neste Contexto}
 
-Primeiro, o próprio enunciado destaca que a relação entre $X$ e $T$ não implica causalidade: na simulação, as duas variáveis compartilham um fator latente, sem que uma cause diretamente a outra. Além disso, o $R^2$ de $28{,}02\%$ mostra que a maior parte da variação da temperatura depende de outros fatores não incluídos no modelo, como condições do ambiente, sistema de resfriamento e demais tarefas do servidor.
-
-Também há limitações ligadas à natureza das variáveis. Como $X \sim \operatorname{Binomial}(50;\, 0{,}08)$ é discreta e na amostra se concentra em valores pequenos, a reta ajustada não serve para extrapolar previsões para números altos de requisições. Em um servidor real, o modelo linear ainda falha por supor crescimento proporcional e sem limite da temperatura com $X$, ignorando efeitos físicos como saturação térmica ou redução de desempenho por aquecimento (\emph{thermal throttling}).
+\begin{itemize}
+    \item \textbf{Ausência de causalidade:} na simulação, $X$ e $T$ compartilham um fator latente comum, portanto o ajuste descreve associação linear e não relação causal.
+    \item \textbf{Variáveis omitidas:} $R^2 = 0{,}2802$ mostra que a maior parte da variação de $T$ depende de fatores externos não modelados, como temperatura ambiente, resfriamento e outras tarefas do servidor.
+    \item \textbf{Extrapolação:} na amostra, $X$ varia apenas entre $1$ e $9$; aplicar a reta para valores altos de $X$ (até $50$) extrapola o intervalo observado.
+    \item \textbf{Não linearidade física:} em operação real, o aquecimento da CPU não cresce indefinidamente de forma linear, havendo saturação térmica e redução de desempenho (\emph{thermal throttling}).
+\end{itemize}
 
 \end{document}
