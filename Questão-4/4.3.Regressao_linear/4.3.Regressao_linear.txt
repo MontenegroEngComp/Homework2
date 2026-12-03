@@ -1,0 +1,75 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{icomma}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+\setcounter{section}{4}
+\setcounter{subsection}{2}
+
+\subsection{Regressão Linear Simples por Mínimos Quadrados Ordinários}
+\label{sec:q4_3}
+
+A partir das $n = 100$ observações emparelhadas $(X_i, T_i)$ geradas na Seção~4.1 (arquivo \texttt{pares-item-4-1.csv}), esta etapa ajusta um modelo de regressão linear simples adotando a temperatura da CPU ($T$, em $^\circ\text{C}$) como variável dependente e o número de requisições com processamento adicional ($X$) como variável independente. O ajuste e a representação gráfica foram realizados em R utilizando exclusivamente pacotes base (\texttt{lm()}, \texttt{plot()} e \texttt{abline()}).
+
+\subsubsection{Formulação do Modelo e Estimativa OLS}
+
+O modelo de regressão linear simples assume que o valor esperado de $T$ varia linearmente com $X$:
+\[
+T_i = \beta_0 + \beta_1 X_i + \varepsilon_i, \qquad i = 1, 2, \dots, 100,
+\]
+em que $\beta_0$ é o intercepto, $\beta_1$ é o coeficiente angular (inclinação) e $\varepsilon_i$ representa o termo de erro aleatório. Pelo método dos Mínimos Quadrados Ordinários (OLS), os estimadores $\hat{\beta}_0$ e $\hat{\beta}_1$ são determinados de modo a minimizar a soma dos quadrados dos resíduos, $\sum_{i=1}^{n}(T_i - \hat{\beta}_0 - \hat{\beta}_1 X_i)^2$, resultando nas expressões fechadas:
+\[
+\hat{\beta}_1 = \frac{S_{xt}}{S_{xx}} = \frac{\sum_{i=1}^{n}(X_i - \bar{x})(T_i - \bar{t})}{\sum_{i=1}^{n}(X_i - \bar{x})^2},
+\qquad
+\hat{\beta}_0 = \bar{t} - \hat{\beta}_1 \bar{x}.
+\]
+
+A Tabela~\ref{tab:regressao_q4_3} apresenta os coeficientes estimados, cuja igualdade entre o cálculo analítico e a função nativa \texttt{lm(T\_cpu \textasciitilde{} X)} foi verificada automaticamente via \texttt{stopifnot()}.
+
+\begin{table}[h!]
+\centering
+\caption{Coeficientes estimados por Mínimos Quadrados Ordinários para $T$ em função de $X$ ($n = 100$).}
+\label{tab:regressao_q4_3}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Estimativa} & \textbf{Unidade} \\ \midrule
+Intercepto ($\hat{\beta}_0$) & $57,9217$ & $^\circ\text{C}$ \\
+Inclinação ($\hat{\beta}_1$) & $1,0615$ & $^\circ\text{C}/\text{requisição}$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Assim, a equação da reta ajustada é dada por:
+\[
+\hat{T} = 57,9217 + 1,0615\,X.
+\]
+
+\subsubsection{Representação Gráfica da Reta Ajustada}
+
+A Figura~\ref{fig:regressao_q4_3} exibe os $100$ pares observados juntamente com a reta de regressão obtida por OLS.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.78\textwidth]{regressao_item_4_3.png}
+\caption{Diagrama de dispersão e reta de regressão linear simples (OLS) da temperatura da CPU ($T$) em função do número de requisições adicionais ($X$) para $n = 100$ observações.}
+\label{fig:regressao_q4_3}
+\end{figure}
+
+A reta acompanha a tendência média crescente dos pontos ao longo dos níveis discretos de $X$ e passa exatamente pelo centroide da amostra, $(\bar{x}, \bar{t}) = (3,8100;\, 61,9661\,^\circ\text{C})$, conforme propriedade do ajuste por mínimos quadrados.
+
+\subsubsection{Interpretação dos Coeficientes}
+
+\begin{itemize}
+    \item \textbf{Inclinação ($\hat{\beta}_1 = 1,0615\,^\circ\text{C}/\text{requisição}$):} estima-se que, em média, cada requisição adicional que demanda processamento extra em um lote de $50$ requisições esteja associada a um aumento de aproximadamente $1,06\,^\circ\text{C}$ na temperatura esperada da CPU.
+    \item \textbf{Intercepto ($\hat{\beta}_0 = 57,9217\,^\circ\text{C}$):} corresponde à temperatura média prevista pelo modelo linear quando $X = 0$ (nenhuma requisição adicional no lote). Como a amostra observada cobre valores de $X$ entre $1$ e $9$, $X = 0$ situa-se ligeiramente fora do intervalo amostral, devendo o intercepto ser interpretado como referência basal do ajuste linear.
+\end{itemize}
+
+Em consonância com a análise de correlação, a reta ajustada descreve a associação linear média entre $X$ e $T$ e não implica relação causal. 
+\end{document}
