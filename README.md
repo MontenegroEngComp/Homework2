@@ -21,6 +21,7 @@
   <a href="#questão-2--alertas-críticos-e-aproximação-de-poisson">Questão 2</a> •
   <a href="#questão-3--temperatura-da-cpu-e-boxmuller">Questão 3</a> •
   <a href="#questão-4--correlação-e-regressão-linear">Questão 4</a> •
+  <a href="#relatório-final">Relatório final</a> •
   <a href="#reprodutibilidade">Reprodutibilidade</a> •
   <a href="#estrutura-de-pastas">Estrutura</a> •
   <a href="#como-executar">Como executar</a> •
@@ -41,7 +42,7 @@ Este repositório reúne o **Homework 2** da disciplina **TI0111 — Estatístic
 | **3** | Como simular a temperatura da CPU e definir uma temperatura crítica? | Transformação de Box–Muller, distribuição normal, quantis |
 | **4** | A carga de requisições está associada à temperatura? | Correlação de Pearson, regressão linear (OLS), $R^2$ e resíduos |
 
-Cada item tem um **script em R** (apenas R base) que calcula ou simula os resultados e um **relatório em LaTeX** que apresenta a dedução teórica, compara teoria e simulação e interpreta os números. As Questões 1 e 2 também têm um **relatório consolidado**, com sumário e conclusão.
+Cada item tem um **script em R** (apenas R base) que calcula ou simula os resultados e um **relatório em LaTeX** que apresenta a dedução teórica, compara teoria e simulação e interpreta os números. Cada questão também tem um **relatório consolidado**, com sumário e conclusão, e o trabalho completo está reunido no **[relatório final](#relatório-final)**.
 
 ## Resultados em destaque
 
@@ -148,6 +149,8 @@ $$
 
 ## Questão 3 — Temperatura da CPU e Box–Muller
 
+📄 Relatório consolidado: [`relatorio_questao-3.tex`](Questão-3/relatorio_questao-3.tex)
+
 Em operação normal, a temperatura da CPU segue $T \sim \mathcal{N}(62;\ 3{,}5^2)$. A questão implementa a **transformação de Box–Muller** do zero e a compara com o gerador nativo do R:
 
 $$
@@ -180,6 +183,8 @@ $$
 
 ## Questão 4 — Correlação e regressão linear
 
+📄 Relatório consolidado: [`relatorio_questao-4.tex`](Questão-4/relatorio_questao-4.tex)
+
 Foram simulados **100 pares** $(X_i, T_i)$ com as marginais das Questões 1 e 3 e uma dependência positiva introduzida por um fator latente comum, com correlação $\rho = 0{,}5$ entre as normais geradoras:
 
 $$
@@ -209,6 +214,24 @@ $$
   <img src="Questão-4/imagens/residuos_vs_ajustados.png" width="49%" alt="Resíduos versus valores ajustados, espalhados acima e abaixo da linha tracejada em zero, em colunas verticais">
   <img src="Questão-4/imagens/qqplot_residuos.png" width="49%" alt="Q-Q plot normal dos resíduos, com os pontos próximos da reta vermelha no centro e leve afastamento nas caudas">
 </p>
+
+---
+
+## Relatório final
+
+📘 [`Relatorio_final.tex`](Relatorio_final.tex)
+
+O relatório final reúne as quatro questões em um único documento, com capa, sumário e uma linguagem pensada também como **guia de estudo para a prova**. Ele é autocontido: tem preâmbulo próprio e não depende dos relatórios das questões.
+
+| Seção | Conteúdo |
+| --- | --- |
+| Resumo | Visão geral do cenário e dos principais resultados |
+| Questões 1 a 4 | Todos os itens (1.1 a 4.4) com dedução passo a passo, trechos de código em R e interpretação dos números |
+| Síntese geral | Como os resultados de uma questão alimentam a seguinte |
+| Guia de estudo | O que saber justificar sem consultar o R, tabela de funções essenciais em R e questões de treino com respostas curtas |
+| Conclusão e material de referência | Fechamento do trabalho e fontes consultadas |
+
+Ao longo do texto, caixas **"Ponto para a prova"** destacam os conceitos mais importantes. A PMF da Questão 1 e a dispersão da Questão 4 são desenhadas diretamente em LaTeX (TikZ/`pgfplots`). Os demais gráficos gerados em R são inseridos apenas se os arquivos `.png` estiverem disponíveis na compilação (veja [Relatórios em LaTeX](#relatórios-em-latex)).
 
 ---
 
@@ -249,14 +272,17 @@ $$
 │   ├── 3.2.Geracao_dados_temperatura/
 │   ├── 3.3.Temperatura crítica e estatísticas/
 │   ├── 3.4.Histogramas_Temperaturas/
-│   └── imagens/                       # Histogramas individuais e comparativo
+│   ├── imagens/                       # Histogramas individuais e comparativo
+│   └── relatorio_questao-3.tex        # Relatório consolidado
 ├── Questão-4/                         # Correlação, regressão e resíduos
 │   ├── 4.1.Geração das 100 observações emparelhadas/
 │   │   └── dados/                     # pares-item-4-1.csv e modelo ajustado (.rds)
 │   ├── 4.2.Dispersao_e_pearson/
 │   ├── 4.3.Regressao_linear/
 │   ├── 4.4.R2_residuos_e_limitacoes/
-│   └── imagens/                       # Dispersão, reta ajustada, resíduos e Q-Q plot
+│   ├── imagens/                       # Dispersão, reta ajustada, resíduos e Q-Q plot
+│   └── relatorio_questao-4.tex        # Relatório consolidado
+├── Relatorio_final.tex                # Relatório final com as quatro questões
 └── README.md
 ```
 
@@ -306,6 +332,15 @@ pdflatex relatorio_questao-1.tex   # segunda passagem para o sumário e as refer
 ```
 
 Os relatórios dos itens são independentes (cada um tem preâmbulo próprio) e podem ser compilados individualmente a partir da pasta do item. Para usar o **Overleaf**, envie a pasta da questão inteira, incluindo `imagens/`, para que os gráficos sejam encontrados.
+
+O **relatório final** é compilado a partir da raiz do repositório:
+
+```bash
+pdflatex Relatorio_final.tex
+pdflatex Relatorio_final.tex   # segunda passagem para o sumário
+```
+
+Ele procura os gráficos gerados em R (`2.3.grafico_binomial_poisson.png`, `3.4.histogramas_comparacao.png`, `dispersao_item_4_2.png`, `regressao_item_4_3.png` e `residuos_vs_ajustados.png`) **no mesmo diretório do `.tex`**. Se algum não for encontrado, o documento compila normalmente e a figura é omitida. Para incluí-los, copie os arquivos das pastas `imagens/` para a raiz antes de compilar (ou, no Overleaf, envie-os junto com o `.tex`).
 
 ## Decisões metodológicas
 
