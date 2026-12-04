@@ -1,0 +1,582 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.3cm,right=2.3cm,top=2.35cm,bottom=2.4cm}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float,xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{navy}{HTML}{14364A}
+\definecolor{teal}{HTML}{147D84}
+\definecolor{lightblue}{HTML}{EFF6F7}
+\definecolor{codebg}{HTML}{F4F6F7}
+\definecolor{codegray}{HTML}{52616B}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,pdftitle={Relatorio Final Homework 2 - TI0111},pdfauthor={Equipe Homework2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{tocdepth}{2}
+\setlist[itemize]{topsep=3pt,itemsep=2pt}
+\lstdefinestyle{rcode}{language=R,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{gray!30},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,keywordstyle=\color{navy}\bfseries,commentstyle=\color{codegray},stringstyle=\color{teal},numbers=left,numberstyle=\tiny\color{gray},numbersep=8pt,xleftmargin=6pt,framexleftmargin=6pt}
+\lstset{style=rcode}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}TI0111 -- Estatística para Engenheiros}
+\fancyhead[R]{\small Homework 2}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\atencao}[1]{\begin{quote}\color{navy}\textbf{Ponto para a prova.} #1\end{quote}}
+\newcommand{\result}[1]{\boxed{#1}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.35cm}
+{\Large\textbf{UNIVERSIDADE FEDERAL DO CEARÁ}}\\[5pt]
+{\large Centro de Tecnologia}\\[3pt]
+{\large TI0111 -- Estatística para Engenheiros}\\[2.1cm]
+{\color{navy}\rule{\textwidth}{1.1pt}}\\[0.45cm]
+{\Huge\bfseries RELATÓRIO FINAL}\\[0.22cm]
+{\LARGE\bfseries HOMEWORK 2}\\[0.34cm]
+{\large Distribuições de probabilidade, simulação, estimação, correlação e regressão}\\[0.45cm]
+{\color{navy}\rule{\textwidth}{1.1pt}}\\[1.4cm]
+{\large\textbf{Integrantes}}\\[0.2cm]
+Allan Martins Gadelha\\
+Clarisse Maria Cabral Montenegro\\
+Maria Luisa Fernandes de Mendonça\\
+Sara de Sousa Magalhães\\[1.25cm]
+{\large\textbf{Repositório do projeto}}\\[0.2cm]
+\url{https://github.com/MontenegroEngComp/Homework2}\\[1.2cm]
+{\small Relatório técnico e guia de estudo para avaliação: todos os resultados, fórmulas e métodos são apresentados e interpretados passo a passo.}\\
+\vfill
+Fortaleza -- CE\\2026
+\end{titlepage}
+\tableofcontents
+\newpage
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+Este relatório reúne as quatro questões do Homework 2. Na Questão 1, modela-se o número de requisições que exigem processamento adicional por uma distribuição binomial e estima-se sua probabilidade de sucesso por máxima verossimilhança. Na Questão 2, o número diário de alertas críticos é modelado por uma binomial de grande tamanho, cuja aproximação de Poisson é verificada analítica e numericamente. Na Questão 3, simulam-se temperaturas normalmente distribuídas, por transformação de Box--Muller e por \texttt{rnorm()}, e obtém-se uma temperatura crítica a partir de uma probabilidade definida na Questão 1. Na Questão 4, estudam-se pares simulados de requisições e temperaturas por meio da correlação de Pearson, de uma regressão linear simples por mínimos quadrados e dos resíduos. O documento explicita hipóteses, fórmulas, funções R e interpretações para permitir tanto a reprodução da atividade como sua revisão para uma prova.
+
+\section{Questão 1 -- Modelagem binomial e máxima verossimilhança}
+\subsection{1.1 -- Determinação de \texorpdfstring{$p$}{p}}
+Considere um lote com \(n=50\) requisições. Cada requisição exige processamento adicional com probabilidade \(p\). O enunciado define \(p\) a partir da maior matrícula da equipe, \(M=581706\):
+\[
+p=0{,}05+\frac{M\bmod100}{200}.
+\]
+O operador \(\bmod\) fornece o resto da divisão inteira. Como \(581706\bmod100=6\),
+\[
+p=0{,}05+\frac{6}{200}=\result{0{,}08};\qquad 1-p=0{,}92.
+\]
+A interpretação é simples: cada requisição tem probabilidade de \(8\%\) de exigir processamento adicional. Este parâmetro é usado em todas as outras questões.
+\begin{lstlisting}
+M <- 581706
+n <- 50
+p <- 0.05 + (M %% 100) / 200
+\end{lstlisting}
+No R, \texttt{\%\%} calcula o resto da divisão, e \texttt{<-} atribui um valor a uma variável.
+
+\subsection{1.2 -- Por que a distribuição é binomial?}
+Definimos \(X\) como o número de requisições com processamento adicional no lote. A distribuição binomial é adequada porque: (i) existem \(50\) tentativas; (ii) cada uma tem apenas dois resultados, exigir ou não processamento extra; (iii) as tentativas são independentes; (iv) a probabilidade \(p=0{,}08\) é constante. Portanto,
+\[
+\result{X\sim\operatorname{Binomial}(50,0{,}08)}.
+\]
+A função massa de probabilidade (PMF) é
+\[
+P(X=k)=\binom{50}{k}(0{,}08)^k(0{,}92)^{50-k},\quad k=0,1,\ldots,50.
+\]
+O coeficiente \(\binom{50}{k}=50!/[k!(50-k)!]\) conta quantas maneiras diferentes existem de escolher \(k\) requisições com processamento adicional. A função R \texttt{dbinom(k,50,0.08)} calcula \(P(X=k)\). A função \texttt{choose(50,k)} calcula o coeficiente binomial.
+\begin{lstlisting}
+k <- 0:50
+pmf_manual <- choose(50, k) * 0.08^k * 0.92^(50-k)
+pmf_R <- dbinom(k, size = 50, prob = 0.08)
+\end{lstlisting}
+\atencao{A PMF calcula a probabilidade de um valor exato. Por exemplo, \texttt{dbinom(4,50,0.08)} fornece \(P(X=4)\). Não confundir a quantidade de tentativas \(n\) com a quantidade de sucessos \(k\).}
+
+\subsection{1.3 -- PMF e função distribuição acumulada (CDF)}
+A CDF é \(F_X(k)=P(X\le k)\) e pode ser calculada somando as massas desde zero:
+\[
+F_X(k)=\sum_{j=0}^{k}\binom{50}{j}(0{,}08)^j(0{,}92)^{50-j}.
+\]
+Em R, \texttt{pbinom(k,50,0.08)} calcula esta soma. Como \(X\) é discreta, a CDF é uma função em degraus. As massas da PMF somam \(1\) e a CDF termina em \(1\).
+\begin{lstlisting}
+k <- 0:50
+pmf <- dbinom(k, 50, 0.08)
+cdf <- pbinom(k, 50, 0.08)
+plot(k, pmf, type = "h", main = "PMF")
+plot(k, cdf, type = "s", main = "CDF")
+\end{lstlisting}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=5.2cm,xmin=0,xmax=13,ymin=0,ymax=.24,xlabel={$k$},ylabel={$P(X=k)$},ymajorgrids=true,grid style={gray!15}]
+\addplot+[ycomb,mark=*,teal,thick] coordinates {(0,0.01546647583) (1,0.06724554709) (2,0.1432622525) (3,0.1993213948) (4,0.2036544686) (5,0.1629235749) (6,0.1062545054) (7,0.05807699671) (8,0.02714468325) (9,0.01101523378) (10,0.003927170305) (11,0.001241792982) (12,0.0003509414948) (13,8.920252043e-05)};
+\end{axis}
+\end{tikzpicture}
+\caption{PMF binomial teórica calculada a partir da expressão de \(P(X=k)\). A moda está próxima de \(k=4\).}\label{fig:q1pmf}
+\end{figure}
+
+\subsection{1.4 -- Esperança, variância e desvio padrão}
+Para \(X\sim\operatorname{Binomial}(n,p)\), as três medidas fundamentais são
+\[
+E[X]=np,\quad\operatorname{Var}(X)=np(1-p),\quad DP(X)=\sqrt{np(1-p)}.
+\]
+Substituindo \(n=50\) e \(p=0{,}08\), obtemos:
+\begin{align*}
+E[X]&=50(0{,}08)=\result{4},\\
+\operatorname{Var}(X)&=50(0{,}08)(0{,}92)=\result{3{,}68},\\
+DP(X)&=\sqrt{3{,}68}=\result{1{,}9183326093}.
+\end{align*}
+A média indica quatro requisições com processamento adicional por lote, em média; o desvio padrão expressa a dispersão típica dos resultados ao redor da média. A variância está em unidades quadráticas; o desvio padrão, nas mesmas unidades da variável.
+\begin{lstlisting}
+m <- 50 * 0.08
+v <- 50 * 0.08 * (1 - 0.08)
+c <- sqrt(v)
+\end{lstlisting}
+
+\subsection{1.5 -- Probabilidades solicitadas e regra do complemento}
+Para calcular a chance de um evento, é essencial traduzir corretamente as desigualdades em somas da PMF ou diferenças da CDF.
+\paragraph{(a) Pelo menos 20 sucessos.}
+\[
+P(X\ge20)=\sum_{k=20}^{50}P(X=k)=1-P(X\le19)
+=\result{5{,}0778502\times10^{-10}}.
+\]
+\paragraph{(b) Mais de 30 e menos de 43 sucessos.}
+Como \(X\) é inteiro, \(30<X<43\) equivale a \(31\le X\le42\):
+\[
+P(30<X<43)=\sum_{k=31}^{42}P(X=k)
+=\result{6{,}5108211\times10^{-22}}.
+\]
+\paragraph{(c) Exatamente 31 sucessos.}
+\[
+P(X=31)=\binom{50}{31}(0{,}08)^{31}(0{,}92)^{19}
+=\result{6{,}1761353\times10^{-22}}.
+\]
+\paragraph{(d) Probabilidade de referência para a Questão 3.}
+Como \(E[X]=4\),
+\[
+r=P(X\ge E[X])=P(X\ge4)=1-P(X\le3)=\result{0{,}5747043298}.
+\]
+Os cálculos R podem ser feitos sem recorrer a métodos de cauda avançados:
+\begin{lstlisting}
+prob_a <- pbinom(19, 50, 0.08, lower.tail = FALSE)
+prob_b <- sum(dbinom(31:42, 50, 0.08))
+prob_c <- dbinom(31, 50, 0.08)
+r <- pbinom(3, 50, 0.08, lower.tail = FALSE)
+\end{lstlisting}
+\textbf{Por que \texttt{lower.tail = FALSE}?} Essa opção pede diretamente a probabilidade da cauda superior, isto é, \(P(X>k)\). Para números extremamente pequenos, é mais seguro que subtrair da unidade uma CDF quase igual a \(1\). O somatório de \texttt{dbinom()} no item (b) também evita arredondar duas CDFs muito próximas de \(1\).
+\atencao{\(P(X\ge20)\) inclui o valor 20, mas a cauda superior de \texttt{pbinom(19,...)} significa \(P(X>19)\). No intervalo estrito \(30<X<43\), os extremos 30 e 43 são excluídos.}
+
+\subsection{1.6 -- Estimação por máxima verossimilhança (MLE)}
+Agora suponha que \(p\) não seja conhecido. Em \(n=50\) tentativas, observamos \(k\) sucessos. A verossimilhança trata os dados \(k\) como fixos e varia o parâmetro \(p\):
+\[
+L(p\mid k)=\binom{50}{k}p^k(1-p)^{50-k}.
+\]
+Para encontrar o valor de \(p\) que torna a observação mais plausível, aplicamos o logaritmo natural:
+\[
+\ell(p\mid k)=\ln\binom{50}{k}+k\ln p+(50-k)\ln(1-p).
+\]
+O logaritmo preserva o local do máximo e facilita a derivação. O primeiro termo não depende de \(p\). Derivando,
+\[
+\frac{d\ell}{dp}=\frac{k}{p}-\frac{50-k}{1-p}.
+\]
+Igualando a zero e isolando \(p\):
+\begin{align*}
+\frac{k}{\widehat p}&=\frac{50-k}{1-\widehat p},\\
+k(1-\widehat p)&=(50-k)\widehat p,\\
+k&=50\widehat p,\\
+\result{\widehat p}&=\frac{k}{50}.
+\end{align*}
+A segunda derivada é
+\[
+\frac{d^2\ell}{dp^2}=-\frac{k}{p^2}-\frac{50-k}{(1-p)^2}<0
+\]
+para \(0<k<50\), garantindo máximo interior. Os casos \(k=0\) e \(k=50\) têm máximos nas fronteiras \(\widehat p=0\) e \(\widehat p=1\), mantendo a mesma expressão \(\widehat p=k/50\).
+\atencao{O estimador é a proporção amostral de sucessos. Para Bernoulli independentes \(B_i\), temos \(\widehat p=\overline B=(\sum_i B_i)/n\). Em uma prova, saiba mostrar o passo a passo da log-verossimilhança e da primeira derivada.}
+
+\subsection{1.7 -- Simulação da estimação e tamanho da amostra}
+Foram geradas observações Bernoulli por \texttt{rbinom(n,size=1,prob=p)}. Na amostra de 50 tentativas, obteve-se \(k=5\), então \(\widehat p=5/50=0{,}10\). É diferente do valor verdadeiro \(0{,}08\) porque a amostra é aleatória. O grupo também considerou tamanhos maiores:
+\begin{table}[H]\centering\caption{Estimativas simuladas de \(p\) com semente 581706, conforme o grupo.}\begin{tabular}{rr}\toprule Tamanho da amostra & Estimativa \(\widehat p\)\\\midrule 50&0,10000\\500&0,07200\\5.000&0,07400\\50.000&0,08076\\\bottomrule\end{tabular}\end{table}
+\begin{lstlisting}
+set.seed(581706)
+p <- 0.08
+B <- rbinom(50, size = 1, prob = p)
+p_hat <- mean(B)
+\end{lstlisting}
+A estimativa é aleatória; amostras maiores tendem a produzir uma proporção mais próxima de \(p\), mas não é necessário que o erro diminua em toda simulação isolada.
+
+\section{Questão 2 -- Alertas críticos e aproximação de Poisson}
+\subsection{2.1 -- Definição do modelo e parâmetro de Poisson}
+Defina \(Y\) como o número de alertas críticos gerados em um dia. Do exercício anterior, usamos \(m=E[X]=4\) e \(c=DP(X)=\sqrt{3{,}68}\). O enunciado define
+\[
+N=\operatorname{round}(m\times10^6)=\result{4\,000\,000},\qquad
+p_{\mathrm{alerta}}=\frac{c}{N}=\result{4{,}7958315233\times10^{-7}}.
+\]
+Como as requisições são independentes, a contagem diária segue exatamente
+\[
+\result{Y\sim\operatorname{Binomial}(N,p_{\mathrm{alerta}})}.
+\]
+A binomial tem \(N\) enorme e \(p_{\mathrm{alerta}}\) muito pequeno. Nesse cenário, a aproximação por Poisson possui \(\lambda=Np_{\mathrm{alerta}}\):
+\[
+\lambda=4\,000\,000\frac{\sqrt{3{,}68}}{4\,000\,000}=\result{\sqrt{3{,}68}\approx1{,}9183326093}.
+\]
+Logo, \(Y\) pode ser aproximada por \(\operatorname{Poisson}(\lambda)\), cuja PMF é
+\[
+P(Y=k)\approx\frac{e^{-\lambda}\lambda^k}{k!},\quad k=0,1,\ldots.
+\]
+O modelo exato ainda é binomial: Poisson é uma \emph{aproximação}, não uma igualdade de distribuições.
+\begin{lstlisting}
+m <- 50 * 0.08
+c <- sqrt(50 * 0.08 * 0.92)
+N <- round(m * 10^6)
+p_alerta <- c / N
+lambda <- N * p_alerta
+k <- 0:6
+exata <- dbinom(k, N, p_alerta)
+aproximada <- dpois(k, lambda)
+\end{lstlisting}
+\atencao{Para Poisson, o parâmetro \(\lambda\) é simultaneamente a média e a variância. Na aproximação de uma binomial, o valor usado é \(\lambda=Np\).}
+
+\subsection{2.2 -- Valor esperado e variância dos dois modelos}
+\textbf{Binomial exata:}
+\[
+E[Y]=Np_{\mathrm{alerta}}=\result{1{,}9183326093},
+\]
+\[
+\operatorname{Var}(Y)=Np_{\mathrm{alerta}}(1-p_{\mathrm{alerta}})=\result{1{,}9183316893}.
+\]
+\textbf{Poisson aproximada:}
+\[
+E[Y]=\lambda=\result{1{,}9183326093},\qquad
+\operatorname{Var}(Y)=\lambda=\result{1{,}9183326093}.
+\]
+As médias coincidem por definição de \(\lambda=Np_{\mathrm{alerta}}\). A diferença entre as variâncias é
+\[
+\Delta=\lambda-Np_{\mathrm{alerta}}(1-p_{\mathrm{alerta}})
+=Np_{\mathrm{alerta}}^2=\frac{c^2}{N}=
+\result{9{,}2\times10^{-7}}.
+\]
+\begin{table}[H]\centering\caption{Comparação entre os momentos dos dois modelos.}\begin{tabular}{lcc}\toprule Medida& Binomial exata&Poisson\\\midrule Média&1,9183326093&1,9183326093\\ Variância&1,9183316893&1,9183326093\\\bottomrule\end{tabular}\end{table}
+A variância da binomial é apenas ligeiramente menor; portanto, as distribuições são muito próximas na escala dos alertas diários.
+
+\subsection{2.3 -- Simulação de 10.000 dias}
+O enunciado pede gerar pelo menos 10.000 valores pela \emph{binomial exata} e comparar suas frequências relativas com a PMF de Poisson. Por isso, utiliza-se \texttt{rbinom()}, não \texttt{rpois()}, para gerar a amostra. A função \texttt{dpois()} entra apenas na comparação teórica.
+\begin{lstlisting}
+set.seed(123)
+dias <- 10000
+y <- rbinom(dias, size = N, prob = p_alerta)
+valores <- 0:max(10, y)
+freq <- tabulate(y + 1, nbins = length(valores)) / dias
+poisson <- dpois(valores, lambda)
+barplot(freq, names.arg = valores)
+\end{lstlisting}
+Por que \texttt{tabulate(y+1)}? A função conta ocorrências usando índices que começam em \(1\); como os alertas podem ser \(0\), é preciso deslocar os índices em uma unidade. Cada contagem dividida por 10.000 é uma frequência relativa, ou seja, uma estimativa empírica de probabilidade.
+\begin{table}[H]\centering\caption{Estatísticas da simulação, conferidas com a semente declarada.}\begin{tabular}{lccc}\toprule Medida&10.000 dias&Binomial exata&Poisson\\\midrule Média&1,9026&1,9183&1,9183\\Variância&1,8719&1,918332&1,9183\\Desvio padrão&1,3682&1,3850&1,3850\\\bottomrule\end{tabular}\end{table}
+Foram observados de 0 a 9 alertas diários. As frequências em \(y=1\) e \(y=2\) foram, respectivamente, \(0{,}2852\) e \(0{,}2740\); a maior diferença absoluta entre a frequência simulada e a PMF de Poisson foi da ordem de \(0{,}0039\). Isso é compatível com flutuações de uma amostra finita.
+\IfFileExists{2.3.grafico_binomial_poisson.png}{\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{2.3.grafico_binomial_poisson.png}\caption{Frequências relativas dos alertas simulados e PMF de Poisson (gráfico produzido pelo grupo).}\end{figure}}{\begin{quote}\small\emph{Figura opcional: acrescente \texttt{2.3.grafico\_binomial\_poisson.png} ao projeto para inserir a comparação entre a simulação binomial e a PMF de Poisson.}\end{quote}}
+\atencao{Poisson é adequado porque \(N\) é enorme, \(p\) é minúsculo e \(Np\) é moderado. Uma simulação não é prova de igualdade de distribuições; ela permite visualizar a aproximação. Não é necessário um teste qui-quadrado de aderência para cumprir este enunciado.}
+
+\section{Questão 3 -- Simulação de temperaturas normais}
+\subsection{3.1 -- Transformação Box--Muller: cada etapa}
+O enunciado define a temperatura da CPU, em graus Celsius, por
+\[
+\result{T\sim\mathcal N(62,3{,}5^2)},
+\]
+com média \(\mu=62\) e desvio padrão \(\sigma=3{,}5\). A quantidade de temperaturas deve ser \(n_T=\operatorname{round}(100m)\), onde \(m=4\). Assim, \(n_T=\result{400}\).
+
+\textbf{Passo 1:} gerar dois valores independentes \(U_1,U_2\) de distribuição uniforme no intervalo \((0,1)\). A função R correspondente é \texttt{runif()}.
+
+\textbf{Passo 2:} usar a transformação de Box--Muller para produzir dois valores normais padrão a partir de cada par:
+\[
+Z_1=\sqrt{-2\ln U_1}\cos(2\pi U_2),\qquad
+Z_2=\sqrt{-2\ln U_1}\sin(2\pi U_2).
+\]
+As duas variáveis geradas são independentes e seguem \(\mathcal N(0,1)\). Para produzir 400 valores, bastam 200 pares uniformes.
+
+\textbf{Passo 3:} transformar as normais padrão em temperaturas com média 62 e desvio padrão 3,5:
+\[
+\result{T=62+3{,}5Z}.
+\]
+O somatório \(62+3{,}5Z\) desloca a média de zero para 62 e multiplica o desvio padrão de 1 por 3,5.
+\begin{lstlisting}
+box_muller <- function(n) {
+  pares <- ceiling(n / 2)
+  U1 <- runif(pares)
+  U2 <- runif(pares)
+  U1 <- pmax(U1, .Machine$double.xmin)
+  Z1 <- sqrt(-2 * log(U1)) * cos(2 * pi * U2)
+  Z2 <- sqrt(-2 * log(U1)) * sin(2 * pi * U2)
+  Z <- as.vector(rbind(Z1, Z2))
+  Z[seq_len(n)]
+}
+\end{lstlisting}
+\texttt{ceiling(n/2)} arredonda para cima o número de pares necessários. \texttt{pmax()} evita um valor exatamente zero em \(U_1\), pois \(\ln(0)\) não é finito. \texttt{rbind()} intercala os vetores na matriz e \texttt{as.vector()} cria a sequência; \texttt{seq\_len(n)} conserva apenas os \(n\) valores pedidos. Se \(n\) for ímpar, um valor é descartado. O método Box--Muller foi \emph{explicitamente solicitado pelo enunciado}, logo seu uso é justificado mesmo quando seu desenvolvimento não aparece detalhado nos slides.
+
+\subsection{3.2 -- Comparação com \texorpdfstring{\texttt{rnorm()}}{rnorm}}
+Foram produzidas duas amostras de 400 temperaturas: uma pela função Box--Muller escrita pela equipe e outra pela função nativa \texttt{rnorm(400,mean=62,sd=3.5)}. A semente \texttt{set.seed(581706)} foi definida antes das duas gerações, sem ser redefinida entre elas.
+\begin{lstlisting}
+set.seed(581706)
+T_bm <- 62 + 3.5 * box_muller(400)
+T_rn <- rnorm(400, mean = 62, sd = 3.5)
+\end{lstlisting}
+A média amostral é \(\overline T=(1/n_T)\sum_i T_i\); o desvio padrão amostral usa \(n_T-1\) no denominador:
+\[
+s_T=\sqrt{\frac{1}{n_T-1}\sum_{i=1}^{n_T}(T_i-\overline T)^2}.
+\]
+\begin{table}[H]\centering\caption{Medidas amostrais reproduzidas pelo grupo com semente 581706.}\begin{tabular}{lrrrr}\toprule Método&Média&Desvio padrão&Mínimo&Máximo\\\midrule Box--Muller&61,9821&3,3918&52,9452&71,0699\\\texttt{rnorm()}&62,1359&3,5721&53,1536&73,2922\\Teórico&62,0000&3,5000&---&---\\\bottomrule\end{tabular}\end{table}
+Esses resultados não precisam ser iguais às médias e desvios padrão teóricos: são observações aleatórias finitas. A concordância aproximada é a evidência esperada.
+
+\subsection{3.3 -- Temperatura crítica e probabilidades}
+A questão utiliza uma probabilidade já calculada na Questão 1:
+\[
+r=P(X\ge E[X])=P(X\ge4)=\result{0{,}5747043298}.
+\]
+Precisamos obter \(T_{\mathrm{crit}}\) tal que \(P(T>T_{\mathrm{crit}})=r\). Padronizamos \(T\):
+\[
+Z=\frac{T-62}{3{,}5}\sim\mathcal N(0,1).
+\]
+Logo,
+\[
+P\!\left(Z>\frac{T_{\mathrm{crit}}-62}{3{,}5}\right)=r.
+\]
+Como a CDF \(\Phi(z)=P(Z\le z)\), a probabilidade à esquerda do corte é \(1-r\). Invertendo a CDF,
+\[
+T_{\mathrm{crit}}=62+3{,}5\Phi^{-1}(1-r)
+=\result{61{,}3407261\,{}^\circ\mathrm C}.
+\]
+Em R, \texttt{qnorm()} é a função quantil da normal. Sua opção \texttt{lower.tail=FALSE} recebe diretamente a probabilidade de cauda à direita:
+\begin{lstlisting}
+r <- pbinom(3, 50, 0.08, lower.tail = FALSE)
+T_crit <- qnorm(r, mean = 62, sd = 3.5,
+                lower.tail = FALSE)
+\end{lstlisting}
+A probabilidade de temperaturas maiores que 68 graus é
+\[
+P(T>68)=1-\Phi\!\left(\frac{68-62}{3{,}5}\right)\approx\result{0{,}0432}.
+\]
+A probabilidade entre 60 e 65 graus é
+\[
+P(60<T<65)=\Phi\!\left(\frac{65-62}{3{,}5}\right)-\Phi\!\left(\frac{60-62}{3{,}5}\right)\approx\result{0{,}5205}.
+\]
+\begin{lstlisting}
+prob_68 <- pnorm(68, 62, 3.5, lower.tail = FALSE)
+prob_60_65 <- pnorm(65, 62, 3.5) - pnorm(60, 62, 3.5)
+prop_68 <- mean(T_bm > 68)
+\end{lstlisting}
+Por que \texttt{mean(T\_bm > 68)} funciona? A comparação cria valores lógicos \texttt{TRUE/FALSE}, tratados como \(1/0\) pela média. Assim a expressão é o número de observações que satisfazem o evento dividido por 400.
+\begin{table}[H]\centering\caption{Probabilidades teóricas e proporções simuladas de 400 temperaturas.}\begin{tabular}{lccc}\toprule Evento&Teórica&Box--Muller&\texttt{rnorm()}\\\midrule \(T>68\)&4,32\%&5,00\% (20)&5,00\% (20)\\\(60<T<65\)&52,05\%&51,00\% (204)&49,25\% (197)\\\(T>T_{\mathrm{crit}}\)&57,47\%&54,00\% (216)&60,75\% (243)\\\bottomrule\end{tabular}\end{table}
+\atencao{\texttt{pnorm()} devolve uma probabilidade acumulada. \texttt{qnorm()} realiza a operação inversa: recebe uma probabilidade e devolve o valor de temperatura correspondente. Para uma cauda à direita, use \texttt{lower.tail=FALSE} ou complemente com \(1-r\).}
+
+\subsection{3.4 -- Histogramas e curva normal}
+A densidade normal teórica é
+\[
+f_T(t)=\frac{1}{3{,}5\sqrt{2\pi}}\exp\!\left[-\frac{(t-62)^2}{2(3{,}5)^2}\right].
+\]
+Os histogramas são construídos na escala de densidade (\texttt{freq=FALSE}), e a curva \texttt{dnorm()} é sobreposta por \texttt{curve()}. A área total aproximada das barras é 1, permitindo a comparação com uma densidade teórica.
+\begin{lstlisting}
+hist(T_bm, freq = FALSE, main = "Box-Muller",
+     xlab = "Temperatura (C)")
+curve(dnorm(x, mean = 62, sd = 3.5), add = TRUE)
+\end{lstlisting}
+\IfFileExists{3.4.histogramas_comparacao.png}{\begin{figure}[H]\centering\includegraphics[width=.96\textwidth]{3.4.histogramas_comparacao.png}\caption{Histogramas das temperaturas simuladas por Box--Muller e \texttt{rnorm()}, comparados à normal teórica.}\end{figure}}{\begin{quote}\small\emph{Figura opcional: acrescente \texttt{3.4.histogramas\_comparacao.png} ao projeto para apresentar a comparação visual com a normal teórica.}\end{quote}}
+Em ambas as amostras, observa-se concentração perto de 62 graus e formato aproximadamente simétrico em sino, sujeito a pequenas flutuações dos dados.
+\atencao{Histograma (barras por intervalos) não é a própria densidade teórica. A curva normal é uma função contínua; a diferença entre barras e curva é esperada em amostras aleatórias.}
+
+\section{Questão 4 -- Correlação, regressão e resíduos}
+\subsection{4.1 -- Como foram gerados os 100 pares \texorpdfstring{$(X,T)$}{(X,T)}}
+Precisamos de \(n=100\) observações emparelhadas de \(X\sim\operatorname{Binomial}(50,0{,}08)\) e \(T\sim\mathcal N(62,3{,}5^2)\), mas com uma associação positiva de interesse para a regressão. Gerar \(X\) e \(T\) independentemente não garantiria associação positiva. Por isso, o grupo escolheu uma \emph{hipótese de dependência} baseada em um fator normal comum.
+
+Para cada par, gera-se \(Z_i\sim\mathcal N(0,1)\) e \(E_i\sim\mathcal N(0,1)\) independentes. Então:
+\[
+X_i=F_X^{-1}\bigl(\Phi(Z_i)\bigr),
+\]
+\[
+T_i=62+3{,}5\left(\rho Z_i+\sqrt{1-\rho^2}\,E_i\right),\quad\rho=0{,}5.
+\]
+\textbf{Explicação, passo a passo:} (1) \(\Phi(Z_i)\) transforma a normal padrão em um número uniforme entre 0 e 1; (2) o quantil binomial \(F_X^{-1}\) transforma esse número numa contagem binomial \(X_i\); (3) a temperatura usa o mesmo fator \(Z_i\) somado a um ruído independente \(E_i\); (4) a expressão \(\rho^2+(1-\rho^2)=1\) mantém a variância normal padrão antes da transformação de temperatura. Assim as duas marginais têm os modelos exigidos, mas os pares podem apresentar associação.
+\begin{lstlisting}
+set.seed(581706, kind = "Mersenne-Twister",
+         normal.kind = "Inversion")
+Z <- rnorm(100)
+E <- rnorm(100)
+X <- qbinom(pnorm(Z), size = 50, prob = 0.08)
+T <- 62 + 3.5 * (0.5 * Z + sqrt(1-0.5^2) * E)
+\end{lstlisting}
+\textbf{Atenção à interpretação de \(\rho\):} \(\rho=0{,}5\) é uma escolha da equipe para a correlação entre os componentes normais latentes, e \emph{não é} automaticamente o coeficiente de correlação de Pearson entre \(X\) e \(T\). Este último deve ser calculado a partir dos 100 pares. Também não há relação causal comprovada, pois os dados foram simulados.
+
+\textbf{Nota sobre o conteúdo ministrado:} a transformação de quantis com fator normal latente é uma escolha de simulação mais elaborada que os exemplos básicos de correlação e regressão identificados nas aulas. Ela foi utilizada no código do grupo e é explicada aqui para que seja possível defendê-la na prova. A exigência do enunciado é produzir pares e analisá-los; a construção específica não é única.
+\begin{table}[H]\centering\caption{Seis primeiros pares exportados pelo código da equipe.}\begin{tabular}{rrr}\toprule Observação&\(X\)&\(T\) (\(^\circ\mathrm C\))\\\midrule1&7&61,8640\\2&6&63,4122\\3&2&58,1550\\4&7&66,5499\\5&5&61,7847\\6&5&63,3668\\\bottomrule\end{tabular}\end{table}
+
+\subsection{4.2 -- Diagrama de dispersão e Pearson}
+O diagrama de dispersão representa cada par \((X_i,T_i)\) no plano, com \(X\) no eixo horizontal e \(T\) no vertical. A contagem \(X\) é inteira, por isso os pontos podem aparecer em colunas. Observa-se tendência positiva, mas com dispersão considerável.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.87\textwidth,height=6.2cm,xlabel={Requisições adicionais $X$},ylabel={Temperatura $T$ ($^\circ$C)},xmin=0,xmax=10,ymin=52,ymax=72,grid=major,grid style={gray!15},legend style={at={(.03,.97)},anchor=north west,font=\small}]
+\addplot[only marks,mark=*,mark size=1.1pt,teal,opacity=.6] coordinates {(7,61.864) (6,63.412) (2,58.155) (7,66.550) (5,61.785) (5,63.367) (3,62.655) (3,62.026) (3,60.240) (4,64.585) (4,67.402) (4,57.103) (3,55.678) (6,64.339) (4,62.290) (2,55.153) (2,60.967) (5,60.088) (4,61.514) (3,61.790) (2,56.929) (1,58.944) (3,57.280) (2,60.256) (3,60.040) (4,63.521) (5,63.268) (3,60.057) (2,63.191) (2,58.514) (4,61.879) (1,54.033) (4,64.140) (2,60.732) (3,60.072) (4,64.486) (2,65.067) (4,60.790) (5,66.588) (3,59.316) (4,61.888) (6,63.888) (2,55.236) (5,60.958) (1,58.735) (6,67.410) (4,62.369) (4,64.622) (2,63.301) (5,67.012) (1,56.918) (5,65.801) (5,61.552) (4,57.733) (3,61.603) (5,63.187) (3,56.677) (5,64.857) (9,64.349) (5,65.642) (5,64.559) (4,62.297) (2,63.703) (4,65.849) (3,67.231) (4,62.776) (9,65.279) (3,68.052) (9,65.969) (3,68.184) (4,63.285) (1,55.358) (5,69.536) (5,64.633) (5,60.585) (2,65.082) (4,56.771) (3,57.046) (1,55.207) (2,61.156) (7,68.579) (7,61.416) (3,62.077) (4,63.658) (1,63.132) (7,68.002) (4,61.435) (3,62.613) (3,57.682) (4,62.936) (3,60.091) (4,65.230) (3,60.672) (3,56.210) (3,63.156) (3,58.074) (3,61.999) (3,59.522) (4,63.019) (6,60.751)};
+\addlegendentry{100 pares simulados}
+\addplot[navy,very thick,domain=0:10] {57.921743+1.061516*x};
+\addlegendentry{Reta OLS}
+\end{axis}
+\end{tikzpicture}
+\caption{Diagrama de dispersão dos 100 pares do arquivo CSV e reta ajustada $\widehat T=57{,}9217+1{,}0615X$. Os valores plotados foram arredondados apenas para exibição.}\label{fig:q4exato}
+\end{figure}
+
+\IfFileExists{dispersao_item_4_2.png}{\begin{figure}[H]\centering\includegraphics[width=.80\textwidth]{dispersao_item_4_2.png}\caption{Dispersão das temperaturas em função das requisições adicionais.}\end{figure}}{}
+A correlação de Pearson mede a intensidade da \emph{associação linear}. Definimos
+\[
+S_{xx}=\sum_i(X_i-\overline X)^2,\quad S_{tt}=\sum_i(T_i-\overline T)^2,\quad
+S_{xt}=\sum_i(X_i-\overline X)(T_i-\overline T).
+\]
+Logo,
+\[
+r=\frac{S_{xt}}{\sqrt{S_{xx}S_{tt}}}.
+\]
+Nos dados do grupo:
+\[
+\overline X=3{,}8100,\quad \overline T=61{,}9661,
+\]
+\[
+S_{xx}=297{,}3900,\quad S_{tt}=1196{,}1182,\quad S_{xt}=315{,}6843.
+\]
+Assim,
+\[
+\result{r=\frac{315{,}6843}{\sqrt{297{,}3900\cdot1196{,}1182}}\approx0{,}529301}.
+\]
+O valor significa associação linear \emph{positiva moderada}. Não significa aumento causal de temperatura nem uma correlação perfeita.
+\begin{lstlisting}
+r <- cor(X, T)
+plot(X, T, xlab = "Requisicoes adicionais",
+     ylab = "Temperatura")
+\end{lstlisting}
+\atencao{\(r\) varia de \(-1\) a \(1\). O sinal indica direção e o módulo indica intensidade da associação linear. A função \texttt{cor()} é suficiente para o enunciado; \texttt{cor.test()} faria um teste adicional que não foi solicitado.}
+
+\subsection{4.3 -- Regressão linear simples por mínimos quadrados}
+Queremos prever a temperatura média a partir de \(X\) por uma reta:
+\[
+T_i=\beta_0+\beta_1X_i+\varepsilon_i,\qquad
+\widehat T_i=\widehat\beta_0+\widehat\beta_1X_i.
+\]
+O método OLS escolhe os coeficientes para minimizar a soma dos quadrados dos resíduos:
+\[
+\min_{\beta_0,\beta_1}\sum_{i=1}^{100}(T_i-\beta_0-\beta_1X_i)^2.
+\]
+As fórmulas para o ajuste simples com intercepto são
+\[
+\widehat\beta_1=\frac{S_{xt}}{S_{xx}},\qquad
+\widehat\beta_0=\overline T-\widehat\beta_1\overline X.
+\]
+Calculando:
+\[
+\widehat\beta_1=\frac{315{,}6843}{297{,}3900}=\result{1{,}061516},
+\]
+\[
+\widehat\beta_0=61{,}9661-(1{,}061516)(3{,}81)=\result{57{,}921743}.
+\]
+A reta ajustada é
+\[
+\result{\widehat T=57{,}9217+1{,}0615X}.
+\]
+A inclinação indica associação de aproximadamente \(1{,}06\ ^\circ\mathrm C\) adicional na temperatura ajustada para cada requisição extra no lote, \emph{dentro do contexto da simulação}. O intercepto prevê \(57{,}92\ ^\circ\mathrm C\) para \(X=0\), ponto ligeiramente abaixo da faixa observada de 1 a 9 sucessos.
+\begin{lstlisting}
+modelo <- lm(T ~ X)
+coef(modelo)
+plot(X, T)
+abline(modelo, col = "red")
+\end{lstlisting}
+\IfFileExists{regressao_item_4_3.png}{\begin{figure}[H]\centering\includegraphics[width=.82\textwidth]{regressao_item_4_3.png}\caption{Dados simulados e reta ajustada por mínimos quadrados.}\end{figure}}{}
+\atencao{Na prova, saiba derivar a reta a partir de \(S_{xt}\), \(S_{xx}\), \(\overline X\) e \(\overline T\). O método minimiza os \emph{quadrados} das diferenças entre observado e previsto.}
+
+\subsection{4.4 -- \texorpdfstring{$R^2$}{R2}, resíduos e limitações}
+O resíduo de uma observação é \(e_i=T_i-\widehat T_i\): a diferença entre a temperatura observada e a prevista pelo modelo. A soma de quadrados residual é \(SQRes=\sum_i e_i^2\). A soma de quadrados total é \(SQTot=\sum_i(T_i-\overline T)^2\). O coeficiente de determinação é
+\[
+R^2=1-\frac{SQRes}{SQTot}=\result{0{,}2801596154\approx0{,}2802}.
+\]
+Assim, cerca de \(28{,}02\%\) da variação amostral de temperatura é explicada pelo ajuste linear em \(X\); \(71{,}98\%\) não é explicado por essa reta. Como se trata de regressão linear simples com intercepto,
+\[
+R^2=r^2\approx (0{,}529301)^2=0{,}28016.
+\]
+O segundo cálculo serve como conferência.
+\begin{table}[H]\centering\caption{Resumo dos resíduos obtidos a partir dos 100 pares do grupo.}\begin{tabular}{lr}\toprule Estatística&Valor (\(^\circ\mathrm C\))\\\midrule Mínimo&-5,4283\\1o quartil&-1,9336\\Mediana&0,0852\\Média&0,0000\\3o quartil&1,7137\\Máximo&7,0772\\\bottomrule\end{tabular}\end{table}
+\begin{lstlisting}
+modelo <- lm(T ~ X)
+residuos <- residuals(modelo)
+r2 <- summary(modelo)$r.squared
+plot(fitted(modelo), residuos,
+     xlab = "Valores ajustados", ylab = "Residuos")
+abline(h = 0, lty = 2)
+\end{lstlisting}
+\IfFileExists{residuos_vs_ajustados.png}{\begin{figure}[H]\centering\includegraphics[width=.82\textwidth]{residuos_vs_ajustados.png}\caption{Resíduos versus valores ajustados; a linha de referência é zero.}\end{figure}}{}
+Os resíduos alternam sinais e têm média praticamente zero, como se espera de OLS com intercepto. A dispersão relativamente grande indica previsões individuais imprecisas. Como \(X\) é discreta, valores ajustados podem se repetir, formando colunas verticais no gráfico.
+
+\textbf{Limitações:} (1) os dados são simulados e não demonstram causalidade; (2) a temperatura real depende de resfriamento, ambiente, outras tarefas e condições do hardware; (3) a reta foi ajustada para valores de \(X\) entre 1 e 9 e extrapolações podem falhar; (4) fenômenos físicos podem não ser lineares; (5) o parâmetro de associação escolhido na simulação influencia o resultado empírico. A função \texttt{qqnorm()} não é necessária para responder ao item, que pede \(R^2\) e resíduos.
+\atencao{\(R^2\) não é a correlação: \(r\approx0{,}5293\), enquanto \(R^2\approx0{,}2802\). Um \(R^2\) de 0,28 não significa que 28\% das observações estejam corretas; refere-se à proporção da variabilidade total explicada pelo ajuste linear.}
+
+\section{Síntese geral e conexão entre as quatro questões}
+\begin{table}[H]\centering\small\caption{Dependências entre as etapas do Homework 2.}\begin{tabularx}{\textwidth}{p{2cm}X}\toprule Questão&Resultado utilizado nas etapas seguintes\\\midrule 1&\(p=0{,}08\), \(m=4\), \(c=\sqrt{3{,}68}\), \(r=P(X\ge4)=0{,}57470433\).\\2&\(N=4\,000\,000\), \(p_{\mathrm{alerta}}=c/N\), \(\lambda=c\); comparação binomial--Poisson.\\3&\(n_T=400\), temperaturas \(T\sim\mathcal N(62,3{,}5^2)\); temperatura crítica a partir de \(r\).\\4&100 pares \((X,T)\), \(r_{\mathrm{Pearson}}=0{,}5293\), \(\widehat T=57{,}9217+1{,}0615X\), \(R^2=0{,}2802\).\\\bottomrule\end{tabularx}\end{table}
+Não confundir os dois usos da letra \(r\): na Questão 1, \(r=P(X\ge E[X])\) é uma \emph{probabilidade de referência}; na Questão 4, \(r\) é o \emph{coeficiente de correlação de Pearson}. São grandezas distintas, embora usem a mesma letra.
+
+\section{Guia de estudo para a prova: método, fórmula e interpretação}
+\subsection{O que saber justificar sem consultar o R}
+\begin{enumerate}[leftmargin=*,itemsep=5pt]
+\item \textbf{Binomial:} por que há tentativas independentes com dois resultados? Escreva PMF, CDF, esperança e variância.
+\item \textbf{Eventos:} traduza \(X\ge k\) e intervalos estritos para somas ou complementos, sem erros de inclusão de extremidades.
+\item \textbf{MLE:} formule \(L(p\mid k)\), aplique logaritmo, derive, iguale a zero e obtenha \(\widehat p=k/n\).
+\item \textbf{Poisson:} explique por que \(N\) grande e \(p\) pequeno permitem \(\lambda=Np\); compare médias e variâncias.
+\item \textbf{Simulação:} diferencie \texttt{d*} (densidade/PMF), \texttt{p*} (CDF), \texttt{q*} (quantil) e \texttt{r*} (geração aleatória).
+\item \textbf{Box--Muller:} memorize as fórmulas de \(Z_1\) e \(Z_2\) e a transformação \(T=\mu+\sigma Z\).
+\item \textbf{Temperatura crítica:} obtenha o quantil normal a partir da probabilidade \(1-r\).
+\item \textbf{Pearson:} diferencie direção, intensidade e causalidade. A correlação é calculada de dados emparelhados.
+\item \textbf{OLS:} derive a inclinação \(S_{xt}/S_{xx}\), o intercepto e a interpretação de uma unidade adicional em \(X\).
+\item \textbf{\(R^2\) e resíduos:} defina \(e_i=T_i-\widehat T_i\), \(R^2=1-SQRes/SQTot\), explique limites de ajuste e extrapolação.
+\end{enumerate}
+
+\subsection{Tabela de funções essenciais em R}
+\begin{longtable}{p{2.6cm}p{4.15cm}p{6.1cm}}
+\toprule Função&Significado&Exemplo e interpretação\\\midrule\endfirsthead
+\toprule Função&Significado&Exemplo\\\midrule\endhead
+\texttt{dbinom()}&PMF binomial&\texttt{dbinom(4,50,.08)} calcula \(P(X=4)\).\\
+\texttt{pbinom()}&CDF binomial&\texttt{pbinom(3,50,.08)} calcula \(P(X\le3)\).\\
+\texttt{rbinom()}&Simula contagens binomiais&\texttt{rbinom(10000,N,p)} gera 10.000 valores.\\
+\texttt{dpois()}&PMF Poisson&\texttt{dpois(2,lambda)} calcula \(P(Y=2)\).\\
+\texttt{runif()}&Simula uniforme&Fornece \(U_1,U_2\) para Box--Muller.\\
+\texttt{rnorm()}&Simula normal&\texttt{rnorm(400,62,3.5)} gera temperaturas.\\
+\texttt{dnorm()}&Densidade normal&Usada na curva contínua do histograma.\\
+\texttt{pnorm()}&CDF normal&Calcula probabilidade à esquerda de um corte.\\
+\texttt{qnorm()}&Quantil normal&Retorna corte de temperatura a partir da probabilidade.\\
+\texttt{mean()}, \texttt{sd()}, \texttt{var()}&Medidas amostrais&Média, desvio padrão, variância dos dados.\\
+\texttt{cor()}&Correlação linear&\texttt{cor(X,T)} devolve o coeficiente de Pearson.\\
+\texttt{lm()}&Regressão OLS&\texttt{lm(T~X)} ajusta intercepto e inclinação.\\
+\texttt{coef()}&Coeficientes de um modelo&Extrai \(\widehat\beta_0\) e \(\widehat\beta_1\).\\
+\texttt{residuals()}&Resíduos&Extrai \(T_i-\widehat T_i\).\\
+\texttt{fitted()}&Valores ajustados&Extrai \(\widehat T_i\).\\
+\texttt{set.seed()}&Reprodutibilidade&Define início de uma sequência pseudoaleatória.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Questões de treino com respostas curtas}
+\textbf{1. Por que o número de requisições segue binomial?} Porque existem 50 tentativas independentes, cada qual com dois resultados e probabilidade fixa de sucesso de 0,08.\\
+\textbf{2. Qual é a diferença entre \texttt{dbinom} e \texttt{pbinom}?} A primeira calcula uma massa pontual; a segunda calcula probabilidade acumulada.\\
+\textbf{3. Por que o MLE de \(p\) é \(k/n\)?} Porque maximizar a log-verossimilhança binomial conduz à equação \(k/p-(n-k)/(1-p)=0\), cuja solução é \(p=k/n\).\\
+\textbf{4. Por que Poisson é apropriada?} \(N\) é enorme, \(p_{\mathrm{alerta}}\) é muito pequeno, e \(Np_{\mathrm{alerta}}\) é finito.\\
+\textbf{5. Por que a variância de Poisson difere da binomial?} Poisson tem variância \(\lambda\), enquanto a binomial tem \(Np(1-p)\).\\
+\textbf{6. O que Box--Muller faz?} Constrói duas normais padrão independentes a partir de duas uniformes independentes.\\
+\textbf{7. Como obter a temperatura crítica?} Transformando \(P(T>T_{\mathrm{crit}})=r\) em um quantil da normal: \(T_{\mathrm{crit}}=62+3{,}5\Phi^{-1}(1-r)\).\\
+\textbf{8. O que significa \(r=0{,}5293\) na Questão 4?} Associação linear positiva moderada entre as variáveis simuladas.\\
+\textbf{9. Como interpretar a inclinação \(1{,}0615\)?} A reta prevê aumento de cerca de 1,06 grau na temperatura para um sucesso adicional em \(X\), sem interpretação causal obrigatória.\\
+\textbf{10. O que significa \(R^2=0{,}2802\)?} Aproximadamente 28,02\% da variabilidade amostral de \(T\) é explicada pela reta em \(X\).
+
+\section{Conclusão}
+O Homework 2 integra modelagem de uma variável discreta, probabilidades de eventos, máxima verossimilhança, aproximação de Poisson, simulação de variáveis normais, probabilidades por quantis e análise bivariada por correlação e regressão. A Questão 1 fornece parâmetros utilizados nas Questões 2 e 3; a Questão 4 combina os modelos de requisições e de temperatura num estudo de associação. Os resultados reproduzidos mostram excelente aproximação binomial--Poisson no cenário de alertas, amostras de temperatura compatíveis com o modelo normal e associação linear positiva moderada no conjunto emparelhado, com capacidade explicativa limitada (\(R^2\approx0{,}28\)).
+
+O emprego da transformação de Box--Muller decorre do enunciado; a construção dos pares por fator normal latente foi uma escolha adicional do grupo, explicada e delimitada no relatório. Os resultados estatísticos e as interpretações se referem a modelos e amostras simuladas, não autorizando conclusões causais sobre servidores reais.
+
+\section*{Material de referência}
+\addcontentsline{toc}{section}{Material de referência}
+Enunciado oficial de TI0111 -- Homework 2; slides de aula fornecidos pela docente; implementações e documentos dos integrantes armazenados em \href{https://github.com/MontenegroEngComp/Homework2}{github.com/MontenegroEngComp/Homework2}. Os números amostrais apresentados correspondem aos resultados reproduzidos na revisão das simulações; para reprodução independente no R, devem ser mantidas as sementes, os parâmetros e a ordem de geração.
+\end{document}
