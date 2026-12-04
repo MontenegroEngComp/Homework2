@@ -5,6 +5,7 @@
 \usepackage[brazil]{babel}
 \usepackage{amsmath,amssymb,booktabs,graphicx,geometry}
 \geometry{margin=2.5cm}
+\graphicspath{{../imagens/}{imagens/}}
 
 \begin{document}
 
@@ -62,6 +63,15 @@ $-5{,}4283$ & $-1{,}9336$ & $0{,}0852$ & $0{,}0000$ & $1{,}7137$ & $7{,}0772$ \\
 \end{figure}
 
 Os resíduos apresentam valores positivos e negativos em torno de zero. A dispersão no gráfico indica que, embora exista uma tendência linear, a reta não determina precisamente a temperatura de cada observação. O alinhamento vertical de alguns pontos decorre dos valores inteiros que $X$ assume.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{qqplot_residuos.png}
+\caption{Gráfico quantil-quantil (Q-Q) normal dos resíduos da regressão linear simples.}
+\label{fig:qqplot}
+\end{figure}
+
+No gráfico Q-Q da Figura~\ref{fig:qqplot}, os pontos acompanham a reta de referência na região central e se afastam levemente dela nas caudas. Assim, a hipótese de normalidade dos resíduos é razoável para esta amostra.
 
 \subsubsection{Limitações do modelo linear}
 

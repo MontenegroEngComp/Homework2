@@ -19,7 +19,10 @@ desenhar <- function() {
   abline(h = p, col = "red", lty = 2)
 }
 
-png("Questão-1/imagens/mle_convergencia.png", width = 1600, height = 1000, res = 200)
+img_dir <- if (dir.exists("../imagens")) "../imagens" else "Questão-1/imagens"
+dir.create(img_dir, recursive = TRUE, showWarnings = FALSE)
+
+png(file.path(img_dir, "mle_convergencia.png"), width = 1600, height = 1000, res = 200)
 desenhar()
 dev.off()
 

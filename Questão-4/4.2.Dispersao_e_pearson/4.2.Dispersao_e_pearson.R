@@ -1,5 +1,13 @@
 
-dados <- read.csv("pares-item-4-1.csv")
+arquivo_csv <- c(
+  "pares-item-4-1.csv",
+  "../4.1.Geração das 100 observações emparelhadas/dados/pares-item-4-1.csv",
+  "Questão-4/4.1.Geração das 100 observações emparelhadas/dados/pares-item-4-1.csv"
+)
+arquivo_csv <- arquivo_csv[file.exists(arquivo_csv)][1]
+if (is.na(arquivo_csv)) stop("Arquivo pares-item-4-1.csv nao encontrado. Execute o item 4.1.")
+
+dados <- read.csv(arquivo_csv)
 X <- dados$X
 T_cpu <- dados$T
 
@@ -15,7 +23,12 @@ r_pearson <- cor(X, T_cpu)
 cat("Correlacao de Pearson (manual) =", r_manual, "\n")
 cat("Correlacao de Pearson (R) =", r_pearson, "\n")
 
-png("dispersao_item_4_2.png", width = 1800, height = 1300, res = 250)
+stopifnot(isTRUE(all.equal(r_manual, r_pearson)))
+
+img_dir <- if (dir.exists("../imagens")) "../imagens" else "Questão-4/imagens"
+dir.create(img_dir, recursive = TRUE, showWarnings = FALSE)
+
+png(file.path(img_dir, "dispersao_item_4_2.png"), width = 1800, height = 1300, res = 250)
 
 plot(
   X, T_cpu,

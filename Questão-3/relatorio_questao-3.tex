@@ -1,0 +1,517 @@
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+\graphicspath{{imagens/}{Questão-3/imagens/}}
+\hypersetup{colorlinks=true,linkcolor=black}
+
+\title{
+Homework 2 --- Questão 3\\[5pt]
+\large Simulação de Temperaturas e Distribuição Normal
+}
+\author{
+Allan Martins Gadelha\\
+Clarisse Maria Cabral Montenegro\\
+Maria Luisa Fernandes de Mendonça\\
+Sara de Sousa Magalhães
+}
+\date{TI0111 --- Estatística para Engenheiros}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\setcounter{section}{2}
+
+\section{Questão 3: Simulação da Temperatura da CPU}
+
+\subsection{Introdução}
+
+Em condições normais de operação, a temperatura da CPU de um servidor é representada pela variável aleatória contínua $T$.
+
+Conforme definido no enunciado, essa variável segue uma distribuição normal de média $\mu=62\,^\circ\mathrm{C}$ e desvio padrão $\sigma=3{,}5\,^\circ\mathrm{C}$.
+
+Assim,
+
+\[
+\boxed{
+T\sim\mathcal{N}(62,3{,}5^2)
+}.
+\]
+
+O objetivo desta questão é implementar a transformação de Box--Muller para gerar observações com distribuição normal, comparar os resultados com o gerador nativo do R, determinar uma temperatura crítica e avaliar graficamente as temperaturas simuladas.
+
+Todos os valores analisados são obtidos por simulação computacional, não correspondendo a medições reais da CPU.
+
+\subsection{Item 3.1: Transformação de Box--Muller}
+
+\subsubsection{Determinação do tamanho amostral}
+
+Na Questão 1, estabeleceu-se que
+
+\[
+X\sim\operatorname{Binomial}(50,0{,}08).
+\]
+
+O valor esperado de $X$ é
+
+\begin{align*}
+m=E[X]
+&=np\\
+&=50(0{,}08)\\
+&=\boxed{4}.
+\end{align*}
+
+O enunciado define o número de temperaturas simuladas pela expressão
+
+\[
+n_T=\operatorname{round}(100m).
+\]
+
+Substituindo $m=4$,
+
+\begin{align*}
+n_T
+&=\operatorname{round}(100\times4)\\
+&=\boxed{400}.
+\end{align*}
+
+Portanto, deverão ser geradas 400 observações simuladas de temperatura da CPU.
+
+\subsubsection{Geração de variáveis uniformes}
+
+A transformação de Box--Muller permite construir variáveis com distribuição normal padrão a partir de variáveis aleatórias uniformes.
+
+Inicialmente, são geradas duas variáveis independentes:
+
+\[
+U_1,U_2\sim\operatorname{Unif}(0,1).
+\]
+
+Essas variáveis são produzidas em R utilizando a função \texttt{runif()}.
+
+Como cada par de variáveis uniformes produz dois valores normais, para gerar 400 observações são necessários 200 pares.
+
+\[
+n_{\mathrm{pares}}=\frac{400}{2}=200.
+\]
+
+\subsubsection{Aplicação da transformação}
+
+A partir das variáveis $U_1$ e $U_2$, definem-se
+
+\[
+\boxed{
+Z_1=\sqrt{-2\ln(U_1)}\cos(2\pi U_2)
+}
+\]
+
+e
+
+\[
+\boxed{
+Z_2=\sqrt{-2\ln(U_1)}\sin(2\pi U_2)
+}.
+\]
+
+Essas expressões produzem variáveis aleatórias independentes com distribuição normal padrão:
+
+\[
+Z_1,Z_2\sim\mathcal{N}(0,1).
+\]
+
+Na implementação em R, os valores calculados são reunidos em um único vetor.
+
+Se o número de valores gerados exceder o tamanho solicitado, os elementos excedentes são descartados.
+
+Neste exercício, como são produzidas exatamente 400 observações, não há necessidade de descarte.
+
+\subsubsection{Conversão para temperaturas}
+
+As variáveis normais padrão são convertidas em temperaturas utilizando
+
+\[
+T=\mu+\sigma Z.
+\]
+
+Substituindo os parâmetros do enunciado,
+
+\[
+\boxed{
+T=62+3{,}5Z
+}.
+\]
+
+Dessa forma, cada observação gerada apresenta a distribuição normal teórica definida para a temperatura da CPU.
+
+\subsubsection{Implementação em R}
+
+A função Box--Muller utiliza as funções nativas \texttt{runif()}, \texttt{sqrt()}, \texttt{log()}, \texttt{cos()} e \texttt{sin()}.
+
+A implementação permite gerar qualquer quantidade positiva de observações normais padrão. Para o trabalho, utiliza-se $n_T=400$.
+
+A transformação atende às três etapas solicitadas no enunciado: geração das uniformes, obtenção das normais padrão e conversão das observações em temperaturas.
+
+\subsection{Item 3.2: Geração e Comparação de Amostras}
+
+\subsubsection{Procedimento de simulação}
+
+Com a função desenvolvida no item anterior, foram geradas duas amostras de temperaturas, cada uma contendo 400 observações.
+
+A primeira foi produzida pela transformação de Box--Muller, enquanto a segunda foi gerada pela função nativa \texttt{rnorm()} do R.
+
+Em ambos os casos, os parâmetros utilizados foram
+
+\[
+\mu=62
+\qquad\text{e}\qquad
+\sigma=3{,}5.
+\]
+
+Para permitir a reprodução dos resultados, foi utilizada a semente aleatória
+
+\[
+\texttt{set.seed(581706)}.
+\]
+
+A semente foi definida antes da geração das duas amostras, que foram produzidas sequencialmente.
+
+\subsubsection{Comparação das medidas estatísticas}
+
+Para cada amostra, foram calculadas a média e o desvio padrão amostrais.
+
+A média amostral é
+
+\[
+\overline{T}
+=\frac{1}{n_T}\sum_{i=1}^{n_T}T_i,
+\]
+
+enquanto o desvio padrão amostral é
+
+\[
+s_T=
+\sqrt{
+\frac{1}{n_T-1}
+\sum_{i=1}^{n_T}(T_i-\overline{T})^2
+}.
+\]
+
+A Tabela~\ref{tab:amostras} apresenta os resultados relatados pelo grupo.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação entre as amostras simuladas e os parâmetros teóricos.}
+\label{tab:amostras}
+\begin{tabular}{lcc}
+\toprule
+Método & Média ($^\circ$C) & Desvio padrão ($^\circ$C) \\
+\midrule
+Box--Muller & 61,9821 & 3,3918 \\
+\texttt{rnorm()} & 62,1359 & 3,5721 \\
+Teórico & 62,0000 & 3,5000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os valores das duas amostras são próximos dos parâmetros teóricos.
+
+A diferença entre os resultados dos métodos é esperada, pois as amostras são geradas aleatoriamente.
+
+Assim, os dois procedimentos apresentam comportamento compatível com a distribuição normal estabelecida no enunciado.
+
+\subsection{Item 3.3: Temperatura Crítica e Estatísticas}
+
+\subsubsection{Determinação da probabilidade de referência}
+
+A temperatura crítica é definida a partir da probabilidade auxiliar
+
+\[
+r=P(X\geq E[X]),
+\]
+
+obtida na Questão 1.
+
+Como $E[X]=4$, tem-se
+
+\[
+r=P(X\geq4).
+\]
+
+Aplicando a regra do complemento,
+
+\[
+r=1-P(X\leq3).
+\]
+
+Considerando $X\sim\operatorname{Binomial}(50,0{,}08)$,
+
+\[
+r=
+1-\sum_{k=0}^{3}
+\binom{50}{k}(0{,}08)^k(0{,}92)^{50-k}.
+\]
+
+Logo,
+
+\[
+\boxed{
+r\approx0{,}57470433
+}.
+\]
+
+\subsubsection{Cálculo da temperatura crítica}
+
+O enunciado estabelece que a temperatura crítica $T_{\mathrm{crit}}$ deve satisfazer
+
+\[
+P(T>T_{\mathrm{crit}})=r.
+\]
+
+Como $T\sim\mathcal{N}(62,3{,}5^2)$, podemos padronizar a variável:
+
+\[
+Z=\frac{T-62}{3{,}5}.
+\]
+
+Logo,
+
+\[
+P\left(
+Z>\frac{T_{\mathrm{crit}}-62}{3{,}5}
+\right)=r.
+\]
+
+Denotando por $\Phi$ a função de distribuição acumulada normal padrão,
+
+\[
+\Phi\left(
+\frac{T_{\mathrm{crit}}-62}{3{,}5}
+\right)=1-r.
+\]
+
+Portanto,
+
+\[
+\frac{T_{\mathrm{crit}}-62}{3{,}5}
+=\Phi^{-1}(1-r).
+\]
+
+Isolando a temperatura crítica,
+
+\[
+T_{\mathrm{crit}}
+=62+3{,}5\Phi^{-1}(1-r).
+\]
+
+A avaliação numérica em R, por meio da função \texttt{qnorm()}, fornece
+
+\[
+\boxed{
+T_{\mathrm{crit}}\approx61{,}3407\,^\circ\mathrm{C}
+}.
+\]
+
+\subsubsection{Estatísticas descritivas das amostras}
+
+Além da média e do desvio padrão, foram calculados os valores mínimo e máximo de cada conjunto simulado.
+
+\begin{table}[htbp]
+\centering
+\caption{Estatísticas descritivas das temperaturas simuladas.}
+\label{tab:estatisticas}
+\begin{tabular}{lcc}
+\toprule
+Estatística & Box--Muller & \texttt{rnorm()} \\
+\midrule
+Média ($^\circ$C) & 61,9821 & 62,1359 \\
+Desvio padrão ($^\circ$C) & 3,3918 & 3,5721 \\
+Mínimo ($^\circ$C) & 52,9452 & 53,1536 \\
+Máximo ($^\circ$C) & 71,0699 & 73,2922 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados mostram que as duas amostras apresentam médias e dispersões próximas aos valores previstos pela distribuição normal.
+
+\subsubsection{Probabilidades teóricas}
+
+Para a variável
+
+\[
+T\sim\mathcal{N}(62,3{,}5^2),
+\]
+
+a função de distribuição acumulada é
+
+\[
+F_T(t)=
+\Phi\left(\frac{t-62}{3{,}5}\right).
+\]
+
+Assim, a probabilidade de a temperatura ultrapassar $68\,^\circ\mathrm{C}$ é
+
+\[
+P(T>68)
+=1-\Phi\left(\frac{68-62}{3{,}5}\right)
+\approx0{,}0432.
+\]
+
+A probabilidade de a temperatura estar entre $60\,^\circ\mathrm{C}$ e $65\,^\circ\mathrm{C}$ é
+
+\[
+P(60<T<65)
+=
+\Phi\left(\frac{65-62}{3{,}5}\right)
+-
+\Phi\left(\frac{60-62}{3{,}5}\right)
+\approx0{,}5205.
+\]
+
+Por definição,
+
+\[
+P(T>T_{\mathrm{crit}})=r\approx0{,}5747.
+\]
+
+\subsubsection{Comparação das probabilidades}
+
+As probabilidades empíricas foram calculadas dividindo-se o número de observações que satisfazem cada evento por 400.
+
+A Tabela~\ref{tab:probabilidades} compara os resultados teóricos com as proporções observadas.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparação entre as probabilidades teóricas e simuladas.}
+\label{tab:probabilidades}
+\begin{tabular}{lccc}
+\toprule
+Evento & Teórica & Box--Muller & \texttt{rnorm()} \\
+\midrule
+$T>68$ & 4,32\% & 5,00\% & 5,00\% \\
+$60<T<65$ & 52,05\% & 51,00\% & 49,25\% \\
+$T>T_{\mathrm{crit}}$ & 57,47\% & 54,00\% & 60,75\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As proporções observadas são próximas das probabilidades teóricas, apresentando pequenas diferenças decorrentes da variabilidade amostral.
+
+Para o evento $T>T_{\mathrm{crit}}$, a proporção obtida pelo método Box--Muller ficou aproximadamente $3{,}47$ pontos percentuais abaixo do valor teórico, enquanto a proporção produzida por \texttt{rnorm()} ficou aproximadamente $3{,}28$ pontos percentuais acima.
+
+Essas diferenças são compatíveis com o uso de amostras finitas de 400 observações.
+
+\subsection{Item 3.4: Histogramas e Comparação com a Normal}
+
+\subsubsection{Distribuição normal teórica}
+
+Para uma variável aleatória
+
+\[
+T\sim\mathcal{N}(\mu,\sigma^2),
+\]
+
+a função densidade de probabilidade é
+
+\[
+f_T(t)=
+\frac{1}{\sigma\sqrt{2\pi}}
+\exp\left(
+-\frac{(t-\mu)^2}{2\sigma^2}
+\right).
+\]
+
+Substituindo $\mu=62$ e $\sigma=3{,}5$,
+
+\[
+\boxed{
+f_T(t)=
+\frac{1}{3{,}5\sqrt{2\pi}}
+\exp\left(
+-\frac{(t-62)^2}{24{,}5}
+\right)
+}.
+\]
+
+Essa função descreve a densidade teórica da temperatura da CPU.
+
+\subsubsection{Construção dos histogramas}
+
+Foram construídos histogramas para os dois conjuntos de temperaturas simuladas, utilizando a função \texttt{hist()} do R.
+
+Para permitir a comparação direta, os histogramas foram representados na escala de densidade, com a opção \texttt{freq=FALSE}.
+
+A densidade normal teórica foi sobreposta aos gráficos utilizando as funções \texttt{dnorm()} e \texttt{curve()}.
+
+Os dois histogramas utilizaram a mesma escala nos eixos, facilitando a comparação entre os métodos.
+
+\subsubsection{Comparação gráfica}
+
+A Figura~\ref{fig:histogramas} apresenta os histogramas das temperaturas geradas por Box--Muller e por \texttt{rnorm()}, acompanhados da curva de densidade normal teórica.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{3.4.histogramas_comparacao.png}
+\caption{Histogramas das temperaturas simuladas por Box--Muller e \texttt{rnorm()}, comparados à densidade normal teórica.}
+\label{fig:histogramas}
+\end{figure}
+
+Observa-se que os dois conjuntos apresentam maior concentração de temperaturas próximas de $62\,^\circ\mathrm{C}$.
+
+Os histogramas exibem um comportamento aproximadamente simétrico e em formato de sino, característico da distribuição normal.
+
+Pequenas diferenças entre as barras dos histogramas e a curva teórica são esperadas, pois cada conjunto contém apenas 400 observações.
+
+\subsubsection{Interpretação dos resultados}
+
+A comparação das médias, dos desvios padrão e dos histogramas indica que ambos os métodos produziram amostras compatíveis com a distribuição normal definida no enunciado.
+
+O método Box--Muller apresentou média amostral de aproximadamente $61{,}98\,^\circ\mathrm{C}$ e desvio padrão de $3{,}39\,^\circ\mathrm{C}$.
+
+Já a função \texttt{rnorm()} apresentou média aproximada de $62{,}14\,^\circ\mathrm{C}$ e desvio padrão de $3{,}57\,^\circ\mathrm{C}$.
+
+As diferenças entre os métodos não representam necessariamente erros de implementação, mas variações naturais entre amostras aleatórias.
+
+\subsection{Conclusão da Questão 3}
+
+Nesta questão, foi implementada a transformação de Box--Muller para gerar valores com distribuição normal padrão a partir de variáveis aleatórias uniformes.
+
+A transformação permitiu produzir 400 temperaturas simuladas com média teórica de $62\,^\circ\mathrm{C}$ e desvio padrão de $3{,}5\,^\circ\mathrm{C}$.
+
+Também foi gerada uma segunda amostra com a função \texttt{rnorm()} do R, permitindo comparar os dois métodos.
+
+As médias e os desvios padrão amostrais ficaram próximos dos parâmetros teóricos.
+
+A temperatura crítica determinada foi
+
+\[
+\boxed{
+T_{\mathrm{crit}}\approx61{,}3407\,^\circ\mathrm{C}
+},
+\]
+
+satisfazendo a condição teórica
+
+\[
+P(T>T_{\mathrm{crit}})\approx0{,}5747.
+\]
+
+Por fim, os histogramas mostraram distribuições aproximadamente simétricas e concentradas em torno da média teórica.
+
+Conclui-se que os métodos utilizados produziram resultados compatíveis com o modelo normal estabelecido para a temperatura da CPU, atendendo aos objetivos propostos para a Questão 3.
+
+\end{document}

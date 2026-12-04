@@ -43,7 +43,10 @@ cat("Maior diferenca simulacao-Poisson:",
 cat("Maior diferenca Binomial-Poisson:",
     max(abs(pmf_binomial - pmf_poisson)), "\n")
 
-png("2.3.grafico_binomial_poisson.png", width = 1300, height = 850, res = 140)
+img_dir <- if (dir.exists("../imagens")) "../imagens" else "Questão-2/imagens"
+dir.create(img_dir, recursive = TRUE, showWarnings = FALSE)
+
+png(file.path(img_dir, "2.3.grafico_binomial_poisson.png"), width = 1300, height = 850, res = 140)
 
 posicoes <- barplot(
   frequencia_relativa,

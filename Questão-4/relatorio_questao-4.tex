@@ -1,0 +1,577 @@
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+\graphicspath{{imagens/}{Questão-4/imagens/}}
+\hypersetup{colorlinks=true,linkcolor=black}
+
+\title{
+Homework 2 --- Questão 4\\[5pt]
+\large Correlação e Regressão Linear Simples
+}
+
+\author{
+Allan Martins Gadelha\\
+Clarisse Maria Cabral Montenegro\\
+Maria Luisa Fernandes de Mendonça\\
+Sara de Sousa Magalhães
+}
+
+\date{TI0111 --- Estatística para Engenheiros}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\setcounter{section}{3}
+
+\section{Questão 4: Relação entre Requisições e Temperatura da CPU}
+
+\subsection{Introdução}
+
+Nesta questão, investiga-se a relação entre o número de requisições que exigem processamento adicional e a temperatura da CPU de um serviço web.
+
+Define-se $X$ como o número de requisições que exigem processamento adicional em um lote de 50 requisições, enquanto $T$ representa a temperatura da CPU, expressa em graus Celsius.
+
+Com base nas Questões 1 e 3, são considerados os modelos:
+
+\[
+X\sim\operatorname{Binomial}(50,0{,}08)
+\]
+
+e
+
+\[
+T\sim\mathcal{N}(62,3{,}5^2).
+\]
+
+O objetivo é gerar observações emparelhadas dessas variáveis, investigar sua associação linear por meio do coeficiente de correlação de Pearson e ajustar uma regressão linear simples pelo método dos mínimos quadrados ordinários.
+
+Por fim, avalia-se a qualidade do ajuste utilizando o coeficiente de determinação $R^2$ e os resíduos, discutindo as limitações do modelo.
+
+A relação entre requisições e temperatura é uma hipótese adotada para esta atividade. Os dados analisados são simulados e não representam observações reais de um servidor. Portanto, a associação encontrada não deve ser interpretada como evidência de causalidade.
+
+\subsection{Item 4.1: Geração de Observações Emparelhadas}
+
+\subsubsection{Definição das variáveis}
+
+Na Questão 1, a probabilidade de uma requisição exigir processamento adicional foi definida por
+
+\[
+p=0{,}05+\frac{M\bmod100}{200},
+\]
+
+em que $M$ representa a maior matrícula da equipe.
+
+Como $M=581706$,
+
+\begin{align*}
+p&=0{,}05+\frac{6}{200}\\
+&=\boxed{0{,}08}.
+\end{align*}
+
+Portanto,
+
+\[
+X\sim\operatorname{Binomial}(50,0{,}08).
+\]
+
+Na Questão 3, a temperatura foi modelada pela distribuição normal
+
+\[
+T\sim\mathcal{N}(62,3{,}5^2),
+\]
+
+com média de $62\,^\circ\mathrm{C}$ e desvio padrão de $3{,}5\,^\circ\mathrm{C}$.
+
+O enunciado solicita a geração de uma amostra composta por
+
+\[
+\boxed{n=100}
+\]
+
+observações emparelhadas $(X_i,T_i)$.
+
+\subsubsection{Procedimento de simulação}
+
+Para representar uma associação positiva entre as variáveis, o grupo adotou um modelo de simulação que utiliza um fator aleatório compartilhado.
+
+Para cada observação, são geradas duas variáveis normais padrão independentes:
+
+\[
+Z_i,E_i\sim\mathcal{N}(0,1).
+\]
+
+O número de requisições com processamento adicional é obtido por
+
+\[
+X_i=F_X^{-1}\bigl(\Phi(Z_i)\bigr),
+\]
+
+em que $\Phi$ representa a função de distribuição acumulada da normal padrão e $F_X^{-1}$ representa a função quantil da distribuição binomial.
+
+Na implementação em R, esse procedimento utiliza as funções \texttt{pnorm()} e \texttt{qbinom()}.
+
+A temperatura é gerada pela expressão
+
+\[
+T_i=62+3{,}5
+\left(
+\rho Z_i+\sqrt{1-\rho^2}\,E_i
+\right),
+\]
+
+adotando-se
+
+\[
+\rho=0{,}5.
+\]
+
+O fator $Z_i$ é compartilhado pelos dois cálculos, introduzindo uma associação positiva entre as observações emparelhadas.
+
+O parâmetro $\rho=0{,}5$ representa a correlação entre as variáveis normais utilizadas na construção, não necessariamente a correlação de Pearson entre $X$ e $T$.
+
+A combinação que gera a temperatura tem média zero e variância
+
+\[
+\rho^2+(1-\rho^2)=1.
+\]
+
+Consequentemente, a transformação preserva a média teórica de $62\,^\circ\mathrm{C}$ e o desvio padrão de $3{,}5\,^\circ\mathrm{C}$.
+
+Para permitir a reprodução dos resultados, foi utilizada a semente
+
+\[
+\texttt{set.seed(581706)}.
+\]
+
+A simulação foi realizada no R, produzindo 100 pares de valores.
+
+\subsubsection{Amostra gerada}
+
+A Tabela~\ref{tab:pares} apresenta as seis primeiras observações relatadas pelo grupo.
+
+\begin{table}[htbp]
+\centering
+\caption{Seis primeiras observações emparelhadas da amostra simulada.}
+\label{tab:pares}
+\begin{tabular}{ccc}
+\toprule
+Observação & $X$ & $T$ ($^\circ$C) \\
+\midrule
+1 & 7 & 61,8640 \\
+2 & 6 & 63,4122 \\
+3 & 2 & 58,1550 \\
+4 & 7 & 66,5499 \\
+5 & 5 & 61,7847 \\
+6 & 5 & 63,3668 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A amostra completa contém 100 pares e foi utilizada nas etapas seguintes da análise.
+
+\subsection{Item 4.2: Diagrama de Dispersão e Correlação de Pearson}
+
+\subsubsection{Construção do diagrama de dispersão}
+
+O diagrama de dispersão permite visualizar a relação entre duas variáveis quantitativas.
+
+Neste problema, o número de requisições com processamento adicional, $X$, é representado no eixo horizontal, enquanto a temperatura da CPU, $T$, é representada no eixo vertical.
+
+A Figura~\ref{fig:dispersao} apresenta as 100 observações emparelhadas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{dispersao_item_4_2.png}
+\caption{Diagrama de dispersão da temperatura da CPU em função do número de requisições com processamento adicional.}
+\label{fig:dispersao}
+\end{figure}
+
+Observa-se uma tendência crescente entre as variáveis: valores maiores de $X$ tendem a estar associados a temperaturas mais elevadas.
+
+Como $X$ é uma variável discreta, seus valores são inteiros. Por isso, os pontos aparecem distribuídos em colunas verticais.
+
+Também se observa dispersão das temperaturas para um mesmo valor de $X$, indicando que a relação não é perfeitamente linear.
+
+\subsubsection{Coeficiente de correlação linear de Pearson}
+
+O coeficiente de correlação linear de Pearson mede a direção e a intensidade da associação linear entre duas variáveis quantitativas.
+
+Para uma amostra de $n$ pares, é definido por
+
+\[
+r=
+\frac{
+\sum_{i=1}^{n}(X_i-\overline{X})(T_i-\overline{T})
+}{
+\sqrt{
+\sum_{i=1}^{n}(X_i-\overline{X})^2
+\sum_{i=1}^{n}(T_i-\overline{T})^2
+}
+}.
+\]
+
+O coeficiente assume valores entre $-1$ e $1$:
+
+\[
+-1\leq r\leq1.
+\]
+
+Valores positivos indicam associação linear crescente, valores negativos indicam associação decrescente e valores próximos de zero indicam associação linear fraca.
+
+Para facilitar o cálculo, definem-se
+
+\[
+S_{xx}=\sum_{i=1}^{n}(X_i-\overline{X})^2,
+\]
+
+\[
+S_{tt}=\sum_{i=1}^{n}(T_i-\overline{T})^2,
+\]
+
+e
+
+\[
+S_{xt}=\sum_{i=1}^{n}
+(X_i-\overline{X})(T_i-\overline{T}).
+\]
+
+Assim,
+
+\[
+r=\frac{S_{xt}}{\sqrt{S_{xx}S_{tt}}}.
+\]
+
+\subsubsection{Resultados da correlação}
+
+A Tabela~\ref{tab:correlacao} apresenta as medidas calculadas a partir da amostra.
+
+\begin{table}[htbp]
+\centering
+\caption{Estatísticas utilizadas no cálculo da correlação de Pearson.}
+\label{tab:correlacao}
+\begin{tabular}{lc}
+\toprule
+Medida & Valor \\
+\midrule
+Média de $X$ & 3,8100 \\
+Desvio padrão de $X$ & 1,7332 \\
+Média de $T$ ($^\circ$C) & 61,9661 \\
+Desvio padrão de $T$ ($^\circ$C) & 3,4759 \\
+$S_{xx}$ & 297,3900 \\
+$S_{tt}$ & 1196,1182 \\
+$S_{xt}$ & 315,6843 \\
+Correlação de Pearson & 0,5293 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Substituindo os valores na expressão do coeficiente,
+
+\[
+r=
+\frac{315{,}6843}{
+\sqrt{297{,}3900\times1196{,}1182}
+}.
+\]
+
+Portanto,
+
+\[
+\boxed{r\approx0{,}5293}.
+\]
+
+O resultado também foi obtido em R pela função \texttt{cor()}.
+
+\subsubsection{Interpretação}
+
+O coeficiente $r\approx0{,}5293$ indica uma associação linear positiva de intensidade moderada entre o número de requisições com processamento adicional e a temperatura da CPU.
+
+Isso significa que, nos dados simulados, observações com valores maiores de $X$ tendem a apresentar temperaturas maiores.
+
+Entretanto, como a correlação não é próxima de $1$, existe dispersão considerável em torno dessa tendência.
+
+O resultado descreve uma associação estatística na amostra simulada e não demonstra uma relação causal entre as variáveis.
+
+\subsection{Item 4.3: Regressão Linear Simples}
+
+\subsubsection{Definição do modelo}
+
+A regressão linear simples permite representar a relação entre uma variável dependente e uma variável independente por meio de uma reta.
+
+Neste problema, considera-se $T$ como variável dependente e $X$ como variável independente.
+
+O modelo é escrito como
+
+\[
+T_i=\beta_0+\beta_1X_i+\varepsilon_i,
+\]
+
+em que $\beta_0$ representa o intercepto, $\beta_1$ representa a inclinação da reta e $\varepsilon_i$ corresponde ao erro associado à observação $i$.
+
+A equação ajustada é
+
+\[
+\widehat{T}_i=
+\widehat{\beta}_0+
+\widehat{\beta}_1X_i.
+\]
+
+\subsubsection{Método dos mínimos quadrados ordinários}
+
+Os coeficientes da regressão são estimados pelo método dos mínimos quadrados ordinários, também chamado OLS.
+
+O objetivo é encontrar os valores de $\widehat{\beta}_0$ e $\widehat{\beta}_1$ que minimizam
+
+\[
+\sum_{i=1}^{n}
+(T_i-\widehat{T}_i)^2.
+\]
+
+A estimativa do coeficiente angular é
+
+\[
+\widehat{\beta}_1=
+\frac{
+\sum_{i=1}^{n}(X_i-\overline{X})(T_i-\overline{T})
+}{
+\sum_{i=1}^{n}(X_i-\overline{X})^2
+}.
+\]
+
+Utilizando as somas calculadas na etapa anterior,
+
+\[
+\widehat{\beta}_1=\frac{S_{xt}}{S_{xx}}.
+\]
+
+Portanto,
+
+\begin{align*}
+\widehat{\beta}_1
+&=\frac{315{,}6843}{297{,}3900}\\
+&\approx\boxed{1{,}0615}.
+\end{align*}
+
+O intercepto é calculado por
+
+\[
+\widehat{\beta}_0=
+\overline{T}-\widehat{\beta}_1\overline{X}.
+\]
+
+Substituindo os valores,
+
+\begin{align*}
+\widehat{\beta}_0
+&=61{,}9661-
+\widehat{\beta}_1(3{,}8100)\\
+&\approx\boxed{57{,}9217}.
+\end{align*}
+
+\subsubsection{Equação da reta ajustada}
+
+A equação da regressão linear simples obtida é
+
+\[
+\boxed{
+\widehat{T}=57{,}9217+1{,}0615X
+}.
+\]
+
+Os coeficientes também foram obtidos em R utilizando a função \texttt{lm()}, que realiza o ajuste por mínimos quadrados ordinários.
+
+\subsubsection{Representação gráfica}
+
+A Figura~\ref{fig:regressao} apresenta o diagrama de dispersão com a reta ajustada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{regressao_item_4_3.png}
+\caption{Diagrama de dispersão com a reta de regressão linear simples ajustada pelo método dos mínimos quadrados ordinários.}
+\label{fig:regressao}
+\end{figure}
+
+A reta apresenta inclinação positiva, acompanhando a tendência crescente observada no diagrama de dispersão.
+
+Os pontos não estão exatamente sobre a reta, indicando que existe variabilidade da temperatura não representada pela relação linear com $X$.
+
+\subsubsection{Interpretação dos coeficientes}
+
+O intercepto estimado é
+
+\[
+\widehat{\beta}_0=57{,}9217.
+\]
+
+Esse valor representa a temperatura prevista pelo modelo quando $X=0$, ou seja, quando nenhuma requisição exige processamento adicional no lote.
+
+Como a amostra simulada apresentou valores de $X$ entre $1$ e $9$, essa previsão está ligeiramente fora da faixa observada e deve ser interpretada com cautela.
+
+O coeficiente angular estimado é
+
+\[
+\widehat{\beta}_1=1{,}0615.
+\]
+
+Isso significa que, segundo a reta ajustada aos dados simulados, o aumento de uma unidade em $X$ está associado a um aumento de aproximadamente $1{,}06\,^\circ\mathrm{C}$ na temperatura prevista.
+
+Essa interpretação corresponde à associação descrita pelo modelo e não representa necessariamente um efeito causal em um servidor real.
+
+\subsection{Item 4.4: Qualidade do Ajuste e Resíduos}
+
+\subsubsection{Coeficiente de determinação}
+
+O coeficiente de determinação, representado por $R^2$, mede a proporção da variabilidade observada na variável dependente explicada pelo modelo de regressão.
+
+Ele é calculado por
+
+\[
+R^2=
+1-
+\frac{
+\sum_{i=1}^{n}(T_i-\widehat{T}_i)^2
+}{
+\sum_{i=1}^{n}(T_i-\overline{T})^2
+}.
+\]
+
+O numerador representa a soma dos quadrados dos resíduos, enquanto o denominador representa a soma total dos quadrados em torno da média.
+
+Para o modelo ajustado, obteve-se
+
+\[
+\boxed{R^2\approx0{,}2802}.
+\]
+
+Portanto, aproximadamente $28{,}02\%$ da variação observada nas temperaturas simuladas é explicada linearmente pelo número de requisições com processamento adicional.
+
+Os $71{,}98\%$ restantes correspondem à variação não explicada por essa regressão linear simples.
+
+Esse resultado indica que a reta representa parte da associação entre as variáveis, mas deixa uma parcela importante da variabilidade da temperatura sem explicação.
+
+\subsubsection{Definição dos resíduos}
+
+Os resíduos são definidos como as diferenças entre os valores observados e os valores estimados pela regressão.
+
+Para cada observação,
+
+\[
+e_i=T_i-\widehat{T}_i.
+\]
+
+Assim, um resíduo positivo indica que a temperatura observada foi maior que a prevista, enquanto um resíduo negativo indica que a temperatura observada foi menor que a prevista.
+
+A análise dos resíduos permite verificar o comportamento dos erros do modelo.
+
+\subsubsection{Estatísticas descritivas dos resíduos}
+
+A Tabela~\ref{tab:residuos} apresenta as principais medidas descritivas dos resíduos obtidos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resumo dos resíduos da regressão linear simples, em graus Celsius.}
+\label{tab:residuos}
+\begin{tabular}{lc}
+\toprule
+Medida & Valor ($^\circ$C) \\
+\midrule
+Mínimo & $-5{,}4283$ \\
+Primeiro quartil & $-1{,}9336$ \\
+Mediana & $0{,}0852$ \\
+Média & $0{,}0000$ \\
+Terceiro quartil & $1{,}7137$ \\
+Máximo & $7{,}0772$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A média dos resíduos é aproximadamente zero, comportamento esperado em uma regressão por mínimos quadrados com intercepto.
+
+Entretanto, os resíduos apresentam valores negativos e positivos de magnitude considerável, indicando que as temperaturas observadas podem se afastar da reta ajustada.
+
+\subsubsection{Gráfico dos resíduos}
+
+A Figura~\ref{fig:residuos} apresenta os resíduos em função dos valores ajustados pela regressão.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{residuos_vs_ajustados.png}
+\caption{Resíduos em função dos valores ajustados pela regressão linear simples.}
+\label{fig:residuos}
+\end{figure}
+
+Os pontos aparecem distribuídos acima e abaixo da linha horizontal correspondente a zero.
+
+Não se observa uma curvatura sistemática evidente, o que é compatível com a utilização de uma reta para representar a tendência média da amostra.
+
+Entretanto, a dispersão dos resíduos mostra que a regressão não determina com precisão a temperatura de cada observação.
+
+Como $X$ assume valores inteiros, alguns pontos apresentam valores ajustados iguais, formando alinhamentos verticais no gráfico.
+
+\subsubsection{Limitações do modelo linear}
+
+Embora a regressão apresente uma associação linear positiva entre as variáveis, existem limitações importantes.
+
+Primeiramente, os dados utilizados foram simulados segundo uma hipótese de associação estabelecida para o exercício. Dessa forma, a regressão não comprova que aumentar o número de requisições com processamento adicional cause diretamente um aumento da temperatura da CPU.
+
+Além disso, o coeficiente de determinação mostra que apenas parte da variação observada de $T$ é explicada pelo modelo.
+
+A temperatura de uma CPU real também depende de fatores como temperatura ambiente, sistema de resfriamento e outras atividades executadas pelo processador, que não foram considerados nesta simulação.
+
+Outra limitação está relacionada à faixa de valores observados. Como $X$ assumiu valores entre $1$ e $9$ na amostra simulada, utilizar a reta para fazer previsões em valores muito superiores aos observados pode produzir resultados pouco confiáveis.
+
+Por fim, o modelo pressupõe uma relação linear, embora o comportamento térmico de equipamentos reais possa apresentar relações mais complexas.
+
+Portanto, a regressão ajustada deve ser interpretada como uma representação da associação linear presente nos dados simulados, e não como um modelo físico completo da temperatura da CPU.
+
+\subsection{Conclusão da Questão 4}
+
+Nesta questão, foram geradas 100 observações emparelhadas do número de requisições com processamento adicional e da temperatura da CPU, utilizando os modelos probabilísticos definidos nas questões anteriores.
+
+A análise do diagrama de dispersão e o cálculo do coeficiente de correlação de Pearson indicaram uma associação linear positiva de intensidade moderada:
+
+\[
+\boxed{r\approx0{,}5293}.
+\]
+
+A regressão linear simples ajustada pelo método dos mínimos quadrados ordinários produziu a equação
+
+\[
+\boxed{
+\widehat{T}=57{,}9217+1{,}0615X
+}.
+\]
+
+O coeficiente angular positivo indica que, na amostra simulada, valores maiores do número de requisições estão associados a temperaturas previstas mais elevadas.
+
+O coeficiente de determinação foi
+
+\[
+\boxed{R^2\approx0{,}2802}.
+\]
+
+Isso mostra que aproximadamente $28{,}02\%$ da variabilidade observada na temperatura é explicada pelo modelo linear, enquanto a parcela restante não é explicada pela regressão.
+
+A análise dos resíduos evidenciou dispersão em torno da reta ajustada, indicando que a relação linear não é suficiente para prever com precisão as temperaturas individuais.
+
+Conclui-se que o modelo de regressão linear simples representa uma associação positiva entre as variáveis simuladas, mas apresenta limitações quanto ao poder explicativo, à extrapolação e à interpretação causal.
+
+Dessa forma, os resultados atendem ao objetivo de aplicar os conceitos de correlação e regressão linear simples ao cenário estabelecido pelo enunciado.
+
+\end{document}
