@@ -1,14 +1,9 @@
-\documentclass[12pt,a4paper]{article}
 
+\documentclass[12pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{geometry}
-\usepackage{icomma}
+\usepackage{amsmath,amssymb,booktabs,graphicx,geometry}
 \geometry{margin=2.5cm}
 
 \begin{document}
@@ -16,58 +11,61 @@
 \setcounter{section}{2}
 \setcounter{subsection}{2}
 
-\subsection{Simulação da Distribuição Binomial Exata e Aproximação de Poisson}
-\label{sec:questao_2_3}
+\subsection{Simulação de 10.000 dias: binomial exata e Poisson}
 
-Considere a variável aleatória $Y$, que representa o número diário de alertas críticos gerados pelo serviço web. A partir dos resultados da Questão 1 ($M = 581706$, $p = 0{,}08$, $m = E[X] = 4$ e $c = DP(X) = \sqrt{3{,}68} \approx 1{,}9183$), têm-se $N = 4\,000\,000$ requisições diárias e probabilidade individual de alerta dada por:
+A variável $Y$ representa o número de alertas críticos em um dia. Com os resultados da Questão 1,
 
 \[
-p_{\text{alerta}} = \frac{\sqrt{3{,}68}}{4\,000\,000} \approx 4{,}7958 \times 10^{-7}.
+N=4\,000\,000,\quad
+p_{\mathrm{alerta}}=\frac{\sqrt{3{,}68}}{4\,000\,000},
+\quad
+\lambda=Np_{\mathrm{alerta}}=\sqrt{3{,}68}\approx1{,}91833.
 \]
 
-Assim, $Y \sim \operatorname{Binomial}(4\,000\,000;\,p_{\text{alerta}})$, cuja aproximação de Poisson possui parâmetro $\lambda = N \cdot p_{\text{alerta}} = \sqrt{3{,}68} \approx 1{,}9183$.
+A distribuição exata é $Y\sim\operatorname{Binomial}(N,p_{\mathrm{alerta}})$ e sua aproximação é $Y\approx\operatorname{Poisson}(\lambda)$.
 
-O objetivo desta etapa é simular $10\,000$ dias de operação em R a partir da distribuição Binomial exata, comparar as frequências relativas obtidas com a PMF teórica de Poisson e avaliar a qualidade da aproximação.
+\subsubsection{Procedimento de simulação}
 
-\subsubsection{Simulação em R e Comparação Gráfica}
+Em R, com \texttt{set.seed(123)}, foram gerados $10\,000$ valores de $Y$ usando \texttt{rbinom()}. As frequências relativas das contagens foram comparadas à função massa da Poisson, calculada com \texttt{dpois()}.
 
-A simulação foi feita em R utilizando apenas pacotes base (\texttt{stats} e \texttt{graphics}), com semente fixa \texttt{set.seed(123)} para reprodutibilidade. As $10\,000$ observações foram geradas pela função \texttt{rbinom()}, e a PMF teórica de Poisson foi calculada com \texttt{dpois()}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{2.3.grafico_binomial_poisson.png}
+\caption{Frequências relativas simuladas em 10.000 dias e função massa da distribuição de Poisson de parâmetro $\lambda\approx1{,}91833$.}
+\label{fig:comparacao}
+\end{figure}
 
-A Figura~\ref{fig:comparacao} compara as frequências relativas observadas na simulação com a PMF teórica de Poisson.
+A Figura~\ref{fig:comparacao} mostra a proximidade entre as frequências observadas e as probabilidades previstas pela aproximação.
 
-\begin{figure}[H]
-    \centering
-   
-        \includegraphics[width=1.0\linewidth]{2.3.grafico_binomial_poisson.png}
-        \caption{Frequências relativas observadas na simulação da Binomial exata ($10\,000$ dias) e PMF teórica de Poisson ($\lambda = \sqrt{3{,}68} \approx 1{,}9183$).}
-        \label{fig:placeholder}
-    \end{figure}
-      
+\subsubsection{Comparação de resultados}
 
-Na amostra simulada, o número diário de alertas variou entre 0 e 9, com maior frequência em $y=1$ ($0{,}2852$) e $y=2$ ($0{,}2740$). Visualmente, as barras acompanham de perto os pontos da PMF de Poisson em toda a faixa de valores, mantendo a mesma moda e a mesma assimetria à direita.
+A Tabela~\ref{tab:resultados} compara os resultados da simulação apresentados pelo grupo com os valores teóricos. A variância simulada é amostral; as variâncias teóricas são populacionais.
 
-\subsubsection{Comparação Numérica e Avaliação da Aproximação}
-
-A Tabela~\ref{tab:comparacao_modelos} compara a média, a variância e o desvio padrão obtidos na simulação com os valores teóricos da Binomial exata e da aproximação de Poisson.
-
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
+\caption{Medidas da simulação e dos modelos teóricos.}
+\label{tab:resultados}
 \begin{tabular}{lccc}
 \toprule
-\textbf{Medida} & \textbf{Simulação ($10\,000$ dias)} & \textbf{Binomial exata} & \textbf{Poisson} \\
+Medida & Simulação & Binomial exata & Poisson \\
 \midrule
-Média ($E[Y]$) & $1{,}9026$ & $1{,}9183$ & $1{,}9183$ \\
-Variância ($\operatorname{Var}(Y)$) & $1{,}8719$ & $1{,}918332$ & $1{,}9183$ \\
-Desvio padrão ($DP(Y)$) & $1{,}3682$ & $1{,}3850$ & $1{,}3850$ \\
+Média & $1{,}9026$ & $1{,}9183$ & $1{,}9183$ \\
+Variância & $1{,}8719$ & $1{,}918332$ & $1{,}9183$ \\
+Desvio padrão & $1{,}3682$ & $1{,}3850$ & $1{,}3850$ \\
 \bottomrule
 \end{tabular}
-\caption{Medidas resumo da simulação e dos modelos teóricos.}
-\label{tab:comparacao_modelos}
 \end{table}
 
-A maior diferença absoluta entre as frequências relativas simuladas e a PMF de Poisson foi de $0{,}0039$ (em $y=4$), com erro médio absoluto de $0{,}0017$. Já entre as PMFs teóricas da Binomial exata e da Poisson, a diferença máxima é de apenas $6{,}7552 \times 10^{-8}$. No teste qui-quadrado de aderência (agrupando a cauda $y \geq 7$), obteve-se $\chi^2 = 6{,}1232$, com 7 graus de liberdade e $p$-valor $=0{,}5254$, não havendo evidência para rejeitar a aderência à distribuição de Poisson.
+A diferença entre os valores empíricos e teóricos decorre da variabilidade da simulação. Já a diferença entre as variâncias teóricas é somente
 
-Portanto, a aproximação de Poisson é adequada para modelar $Y$, pois $N$ é muito grande e $p_{\text{alerta}}$ é muito pequeno. As pequenas diferenças observadas no gráfico e na Tabela~\ref{tab:comparacao_modelos} devem-se predominantemente à variação amostral da simulação finita, sendo a diferença teórica entre os dois modelos muito pequena.
+\[
+\operatorname{Var}_{\mathrm{Poisson}}(Y)
+-\operatorname{Var}_{\mathrm{Binomial}}(Y)
+=Np_{\mathrm{alerta}}^2
+=9{,}2\times10^{-7}.
+\]
+
+A proximidade no gráfico e nas medidas indica que a aproximação de Poisson é adequada para esse cenário, com número de requisições muito grande e probabilidade individual de alerta muito pequena.
 
 \end{document}
